@@ -1013,9 +1013,9 @@ floorText('INDUÇÃO',-5.4,5.0,1.7,'#7c9bd6',0,P);
 const ramp=box(1.1,0.08,2.8,0x8a97ad,-16.4,FLOOR+0.22,2.2,P,{noCast:true});ramp.rotation.z=-Math.atan2(0.45,1.1);ramp.visible=false;
 const jackY=(x,z)=>(z<0.7||z>3.7)?FLOOR:x>-15.85?FLOOR:x<-16.95?0.6:FLOOR+(0.6-FLOOR)*(-15.85-x)/1.1;
 // gaylords desmontadas
-const flatPile=new T.Group();flatPile.position.set(-2.7,FLOOR,9.7);P.add(flatPile);
-const EMPTY_DROP={x:-1.0,z:9.5};      // onde a paleteira deixa a gaylord/saca vazia, ao lado da pilha
-box(1.3,0.14,1.3,0xc99f68,0,0.07,0,flatPile);const sackPile=new T.Group();sackPile.position.set(-4.3,FLOOR,9.9);P.add(sackPile);
+const flatPile=new T.Group();flatPile.position.set(-17.6,FLOOR,-9.5);scene.add(flatPile);
+const EMPTY_DROP={x:-17.6,z:-7.6};      // onde a paleteira deixa a gaylord/saca vazia, ao lado da pilha
+box(1.3,0.14,1.3,0xc99f68,0,0.07,0,flatPile);const sackPile=new T.Group();sackPile.position.set(-19.2,FLOOR,-9.6);scene.add(sackPile);
 function emptyAdd(par,w,d,th,col,base){const b=box(w,th,d,col,rnd(-0.05,0.05),base+(par.children.length-(par===flatPile?1:0))*th*1.05+th/2,rnd(-0.05,0.05),par);b.rotation.y=rnd(-0.12,0.12);return b;}
 function pileAdd(c){
   if(c&&(c===0xf1eee6||c===0xe6e2d6)){emptyAdd(sackPile,1.0,0.7,0.07,pick([0xf1eee6,0xe9e5da,0xf6f4ee]),0);if(sackPile.children.length>16)sackPile.remove(sackPile.children[0]);sackPile.children.forEach((s,i)=>s.position.y=i*0.0735+0.035);return;}   // saca dobrada
@@ -1023,7 +1023,7 @@ function pileAdd(c){
   if(flatPile.children.length>22){flatPile.remove(flatPile.children[1]);}flatPile.children.slice(1).forEach((s,i)=>s.position.y=0.14+i*0.047+0.022);return;
   if(flatPile.children.length>14){flatPile.remove(flatPile.children[0]);flatPile.children.forEach((c,i)=>c.position.y=0.03+i*0.055);}}
 for(let i=0;i<3;i++)pileAdd();
-floorText('CAIXAS VAZIAS',-3.3,8.5,2.0,'#a58a6a',0,P);
+floorText('CAIXAS VAZIAS',-18.4,-6.3,2.0,'#a58a6a');
 const M1SLOTS=[];[-8.0,-7.2,-6.4,-5.6,-4.9].forEach(x=>M1SLOTS.push({x,z:1.7,p:null,res:false}));
 const M2SLOTS=[];for(let l=0;l<2;l++)for(let i=0;i<6;i++)[1.05,1.7,2.35].forEach(z=>M2SLOTS.push({x:3.95+i*0.53,z,l,p:null,res:false,t:0}));
 const slotY=(s,l)=>TBL_Y+0.04+0.17+(l||0)*0.34;
@@ -1263,10 +1263,10 @@ async function pm1Loop(){
       await turnTo(J,PI);await moveAlong(J,[[emp.x,emp.z+J.off]],1.2);
       await liftTo(J,0);jackLoad(J,emp.g);emp.g=null;await liftTo(J,0.1);
       await moveAlong(J,[[emp.x,LANE]],1.3,{back:true});emp.res=false;
-      await moveAlong(J,[[EMPTY_DROP.x,LANE]],2.0);
-      await turnTo(J,0);await moveAlong(J,[[EMPTY_DROP.x,EMPTY_DROP.z-J.off]],1.2);
+      await moveAlong(J,[[-8.5,LANE],[-8.5,EMPTY_DROP.z],[EMPTY_DROP.x+J.off+1.2,EMPTY_DROP.z]],2.2);
+      await turnTo(J,-PI/2);await moveAlong(J,[[EMPTY_DROP.x+J.off,EMPTY_DROP.z]],1.2);
       await liftTo(J,0);const u=jackDrop(J,P,EMPTY_DROP.x,FLOOR,EMPTY_DROP.z);
-      await moveAlong(J,[[EMPTY_DROP.x,LANE]],1.3,{back:true});
+      await moveAlong(J,[[EMPTY_DROP.x+J.off+1.3,EMPTY_DROP.z]],1.3,{back:true});await moveAlong(J,[[-8.5,EMPTY_DROP.z],[-8.5,LANE]],2.2);
       (async()=>{await wait(2.5);await tween(0.9,k=>{u.scale.y=1-0.95*k;});P.remove(u);pileAdd(sack?pick([0xf1eee6,0xe6e2d6]):null);})();   // desmontada e empilhada
       continue;
     }
@@ -1470,17 +1470,24 @@ const secPos=(r,i)=>new T.Vector3(MESAX,FLOOR+0.94+0.17,r.z+SECOFF[i]);
 // expedição: a mesma esteira do processamento, encostada na parede (desligada, só visual: sem pacotes nem leitura)
 const EXPBELT={x0:-1.3,x1:6.2,z:10.15};
 (function(){                                                       // área de tratativas: corrente com pedestais, cones e gaylords
-  const x0=0.6,x1=6.6,z0=8.2,z1=10.7;
+  const x0=-15.2,x1=-10.4,z1=-5.8,z0=-10.6;
   const stan=(x,z)=>{cyl(0.22,0.26,0.08,0x15171b,16,x,FLOOR+0.04,z);for(let i=0;i<6;i++)cyl(0.05,0.05,0.17,i%2?0x15171b:0xf5c518,10,x,FLOOR+0.17+i*0.17,z);return new T.Vector3(x,FLOOR+1.0,z);};
   const chain=(a,b)=>{const n=10;for(let i=0;i<n;i++){const p0=a.clone().lerp(b,i/n),p1=a.clone().lerp(b,(i+1)/n);p0.y-=Math.sin(i/n*PI)*0.28;p1.y-=Math.sin((i+1)/n*PI)*0.28;
     const m=new T.Mesh(new T.CylinderGeometry(0.025,0.025,p0.distanceTo(p1),6),M(0xf5c518,{roughness:0.5}));m.position.copy(p0).lerp(p1,0.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),p1.clone().sub(p0).normalize());scene.add(m);}};
   const cone=(x,z)=>{const g=new T.Group();g.position.set(x,FLOOR,z);scene.add(g);box(0.42,0.04,0.42,0xf26a2e,0,0.02,0,g);
     const c=new T.Mesh(new T.ConeGeometry(0.17,0.62,16),M(0xf26a2e,{roughness:0.6}));c.position.y=0.35;c.castShadow=true;g.add(c);
     const b=new T.Mesh(new T.CylinderGeometry(0.1,0.125,0.1,16),M(0xffffff,{roughness:0.5}));b.position.y=0.42;g.add(b);};
-  const pts=[[x0,z1-0.3],[x0,z0],[(x0+x1)/2,z0],[x1,z0],[x1,z1-0.3]].map(([x,z])=>stan(x,z));for(let i=0;i<pts.length-1;i++)chain(pts[i],pts[i+1]);
-  [[x0-0.45,z0-0.45],[x1+0.45,z0-0.45],[x0-0.45,z1-0.3],[x1+0.45,z1-0.3]].forEach(([x,z])=>cone(x,z));
-  [[1.5,9.7],[2.9,9.7],[4.3,9.7],[5.7,9.7]].forEach(([x,z])=>{const g=makeGaylord(rint(4,12));scene.add(g);g.position.set(x,FLOOR,z);});
-  floorText('ÁREA DE TRATATIVAS',(x0+x1)/2,z0+0.55,3.6,'#c98e00');
+  const pts=[[x0,z0+0.3],[x0,z1],[(x0+x1)/2,z1],[x1,z1],[x1,z0+0.3]].map(([x,z])=>stan(x,z));for(let i=0;i<pts.length-1;i++)chain(pts[i],pts[i+1]);
+  [[x0-0.45,z1+0.45],[x1+0.45,z1+0.45],[x0-0.45,z0+0.3],[x1+0.45,z0+0.3]].forEach(([x,z])=>cone(x,z));
+  [[-14.4,-10.0],[-13.0,-10.0],[-11.6,-10.0]].forEach(([x,z])=>{const g=makeGaylord(rint(4,12));scene.add(g);g.position.set(x,FLOOR,z);});
+  [-14.0,-11.6].forEach(x=>{const g=new T.Group();g.position.set(x,FLOOR,-7.9);g.rotation.y=PI/2;scene.add(g);box(2.0,0.06,1.0,0xe9ebee,0,0.95,0,g);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(0.06,0.93,0.06,0x8a929e,a*0.9,0.46,b*0.42,g));
+    for(let i=0;i<3;i++){const p=makePkg(rint(0,5));p.position.set(-0.6+i*0.55,1.15,rnd(-0.2,0.2));g.add(p);}});
+  floorText('ÁREA DE TRATATIVAS',(x0+x1)/2,z1-0.55,3.6,'#c98e00');
+  /* insumos: sacas empilhadas e caixas empilhadas prontas para devolver */
+  const pal=(x,z)=>{box(1.2,0.13,1.0,0xc99f68,x,FLOOR+0.07,z);for(let l=0;l<3;l++)for(let a=0;a<3;a++)for(let b=0;b<2;b++){const p=makePkg(rint(0,5));p.position.set(x-0.4+a*0.4,FLOOR+0.31+l*0.34,z-0.22+b*0.44);p.rotation.y=rnd(-0.05,0.05);scene.add(p);}};
+  pal(-23.0,-9.6);pal(-23.0,-8.1);
+  [[-21.2,-9.6],[-21.2,-8.1]].forEach(([x,z])=>{for(let k=0;k<12;k++){const b=box(1.0,0.07,0.7,pick([0xf1eee6,0xe9e5da,0xf6f4ee]),x+rnd(-0.04,0.04),FLOOR+0.035+k*0.074,z+rnd(-0.04,0.04));b.rotation.y=rnd(-0.1,0.1);}});
+  floorText('INSUMOS',-22.1,-6.6,1.9,'#a58a6a');
 })();
 
 // carro de passeio (sedan)
@@ -2241,7 +2248,7 @@ DESC.filter(s=>s.kind==='gaylord').slice(0,5).forEach(s=>{s.g=makeGaylord(rint(1
 DESC.filter(s=>s.kind==='sack').slice(0,1).forEach(s=>{s.g=makeSackPallet(rint(14,18));P.add(s.g);s.g.position.set(s.x,FLOOR,s.z);});
 FEED[0].g=makeGaylord(rint(10,16));FEED[1].g=makeSackPallet(rint(10,16));
 FEED.forEach(f=>{P.add(f.g);f.g.position.set(f.x,FLOOR,f.z);});
-M1SLOTS.slice(0,2).forEach(s=>{s.p=makePkg(rint(0,5));P.add(s.p);s.p.position.set(s.x,slotY(s),s.z);});
+
 M2SLOTS.filter(s=>s.l===0).slice(0,5).forEach((s,i)=>{s.p=makePkg(rint(0,5));P.add(s.p);s.p.position.set(s.x,slotY(s,0),s.z);s.p.rotation.y=rnd(-0.4,0.4);s.t=i;});
 truckCycle(true);pm2Loop();tp1Loop();pm1Loop();mesaoLoops();SORT.forEach(sorterLoop);supPLoop();
 breakRotation(SORT.concat(IND),15);
