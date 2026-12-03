@@ -85,6 +85,7 @@ body:not(.ops) .opBtn svg{display:none}body:not(.ops) .opBtn{cursor:default;poin
   <div class="center">
   <div class="modes" id="modes">
     <button data-m="proc" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 7.5L12 12.5l8.7-5M12 22V12.5"/></svg>Processamento</button>
+    <span id="estr" style="display:flex;gap:2px;margin:0 2px;background:#e3e9f6;border-radius:9px;padding:2px"><button data-e="trilho" class="on" style="padding:6px 10px;font-size:12px">Trilho</button><button data-e="ganchos" style="padding:6px 10px;font-size:12px">Ganchos</button></span>
     <button data-m="exp"><svg class="i" viewBox="0 0 24 24"><path d="M3 13l2-5h11l3 5v4H3z"/><circle cx="7" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>Expedição</button>
   </div>
   <button id="bRoof" class="roofBtn" title="Mostrar / ocultar o teto do galpão (tecla T)"><svg class="i" viewBox="0 0 24 24"><path d="M2 10l10-6 10 6"/><path d="M4 10v10h16V10"/><path d="M2 10h20"/></svg><span>Teto</span></button>
@@ -1338,30 +1339,30 @@ function updateBelt(dt){return;
   stripes.forEach(s=>{s.position.x+=BELT.speed*dt;if(s.position.x>BELT.x1)s.position.x-=BELT.x1-BELT.x0;});
 }
 // triagem: mesa 2 → gaiola da rota
-const MIN=[2.2,2.6,3.0].flatMap(x=>[1.15,1.65,2.15].map(z=>({x,z,p:null,res:false}))),MS1={x:5.1,z:1.3,p:null,res:false};
+const MIN=[2.35,2.75,3.15].flatMap(x=>[1.15,1.65,2.15].map(z=>({x,z,p:null,res:false}))),MS1={x:5.1,z:1.3,p:null,res:false};
 const faceTo=(w,x,z)=>turnTo(w,Math.atan2(x-w.g.position.x,z-w.g.position.z));
 async function mesaoPass(w,p,to,dur,arc){P.add(p);p.position.copy(handsWorld(w));setCarry(w,false);w.pose='reach';await flyTo(p,to,dur,arc);}
 async function gunBip(w){const g=w.gun;if(!g){await wait(0.35);return;}g.beam.visible=true;g.led.material.color.setHex(0x22ff88).convertSRGBToLinear();await wait(0.35);g.beam.visible=false;g.led.material.color.setHex(0x149e55).convertSRGBToLinear();}
-function mesaoHook(x){                                                // gancho sobre a mesa com o computador suspenso, virado para quem bipa
-  const g=new T.Group();g.position.set(x,0,0);P.add(g);const dk=0x2c3340,top=TBL_Y+1.2;
-  box(0.07,top-TBL_Y,0.07,dk,0,TBL_Y+(top-TBL_Y)/2,2.55,g);box(0.06,0.06,0.5,dk,0,top,2.32,g);
+function mesaoHook(x,par){                                           // gancho preso na borda da mesa com o computador suspenso
+  const g=new T.Group();g.position.set(x,0,0);par.add(g);const dk=0x2c3340,top=TBL_Y+1.3;
+  box(0.18,0.03,0.18,dk,0,TBL_Y+0.055,2.5,g);box(0.07,top-TBL_Y,0.07,dk,0,TBL_Y+(top-TBL_Y)/2,2.5,g);box(0.06,0.06,0.45,dk,0,top,2.3,g);
   box(0.03,0.16,0.03,dk,0,top-0.08,2.1,g);box(0.12,0.03,0.03,dk,0,top-0.16,2.1,g);
   box(0.58,0.37,0.05,0x1f2735,0,top-0.36,2.1,g);
   const s=new T.Mesh(new T.PlaneGeometry(0.52,0.31),new T.MeshBasicMaterial({color:0x2a5a9a,toneMapped:false}));s.position.set(0,top-0.36,2.072);s.rotation.y=PI;g.add(s);}
-function mesaoRail(){
-  const st=0x9aa3ae,mt=M(0xa7b0bb,{metalness:0.6,roughness:0.45}),y=FLOOR+2.45,zr=1.7,xa=1.45,xb=13.15,L=xb-xa,cx=(xa+xb)/2;
-  [xa,xb].forEach(x=>{box(0.1,y-FLOOR+0.05,0.1,mt,x,FLOOR+(y-FLOOR)/2,zr,P);for(let k=0.3;k<y-FLOOR;k+=0.25)box(0.11,0.03,0.04,0x6b7280,x,FLOOR+k,zr+0.04,P,{noCast:true});});
-  [-0.15,0.15].forEach(d=>box(L,0.09,0.025,mt,cx,y,zr+d,P));                                           // trilho tipo leito de cabos
-  for(let x=xa+0.15;x<xb;x+=0.35)box(0.04,0.02,0.3,mt,x,y-0.035,zr,P,{noCast:true});
-  [3.6,6.6].forEach(x=>{box(0.04,0.55,0.04,0x2c3340,x,y-0.3,zr,P);box(0.1,0.05,0.1,0x2c3340,x,y-0.58,zr,P);         // garra com a tela
-    box(0.58,0.37,0.05,0x1f2735,x,y-0.8,zr,P);const s=new T.Mesh(new T.PlaneGeometry(0.52,0.31),new T.MeshBasicMaterial({color:0x2a5a9a,toneMapped:false}));s.position.set(x,y-0.8,zr-0.028);s.rotation.y=PI;P.add(s);});
+function mesaoRail(par){                                             // trilho estreito (mesma largura da base), com os pés fixados em cima da mesa
+  const mt=M(0xa7b0bb,{metalness:0.6,roughness:0.45}),y=FLOOR+2.6,zr=1.7,xa=1.9,xb=9.6,L=xb-xa,cx=(xa+xb)/2,b0=TBL_Y+0.04;
+  [xa,xb].forEach(x=>{box(0.26,0.03,0.26,0x6b7280,x,b0+0.015,zr,par);box(0.1,y-b0,0.1,mt,x,b0+(y-b0)/2,zr,par);for(let k=0.15;k<y-b0;k+=0.25)box(0.11,0.03,0.04,0x6b7280,x,b0+k,zr+0.04,par,{noCast:true});});
+  [-0.04,0.04].forEach(d=>box(L+0.1,0.09,0.02,mt,cx,y,zr+d,par));
+  for(let x=xa+0.15;x<xb;x+=0.35)box(0.04,0.02,0.1,mt,x,y-0.035,zr,par,{noCast:true});
+  [3.6,6.6].forEach(x=>{box(0.04,0.6,0.04,0x2c3340,x,y-0.32,zr,par);box(0.1,0.05,0.1,0x2c3340,x,y-0.62,zr,par);
+    box(0.58,0.37,0.05,0x1f2735,x,y-0.82,zr,par);const s=new T.Mesh(new T.PlaneGeometry(0.52,0.31),new T.MeshBasicMaterial({color:0x2a5a9a,toneMapped:false}));s.position.set(x,y-0.82,zr-0.028);s.rotation.y=PI;par.add(s);});
 }
 async function mesaoInd(w){                                           // indução na ponta da mesa
   await wait(1);
   while(true){
     if(w.breakReq){await takeBreak(w);continue;}
     const fs=FEED.filter(f=>f.g&&f.g.userData.n>0&&!f.res),sl=MIN.find(s=>!s.p&&!s.res);
-    if(!fs.length||!sl){w.pose='idle';w.status=!sl?'Aguardando a 1ª bipagem':'Aguardando gaylord / saca';await faceTo(w,2.2,1.7);await wait(0.35);continue;}
+    if(!fs.length||!sl){w.pose='idle';w.status=!sl?'Aguardando a 1ª bipagem':'Aguardando gaylord / saca';await faceTo(w,2.35,1.7);await wait(0.35);continue;}
     const f=fs[Math.floor(Math.random()*fs.length)];f.res=true;sl.res=true;
     w.status=f.g.userData.kind==='sack'?'Retirando pacotes das sacas':'Retirando pacotes da gaylord';
     await faceTo(w,f.x,f.z);w.pose='low';await wait(0.2);
@@ -1398,7 +1399,7 @@ async function mesaoBip2(w){                                         // 2ª bipa
 function mesaoLoops(){
   const B=pw2('Marcos','1ª bipagem',{vest:0x4e93e6,skin:SKIN[0]},3.6,0.15,0);
   const C=pw2('Priscila','2ª bipagem',{vest:0x4e93e6,skin:SKIN[3],female:true},6.6,0.15,0);
-  giveGun(B);giveGun(C);mesaoRail();
+  giveGun(B);giveGun(C);window.RAILG=new T.Group();window.HOOKG=new T.Group();HOOKG.visible=false;P.add(RAILG,HOOKG);mesaoRail(RAILG);mesaoHook(3.6,HOOKG);mesaoHook(6.6,HOOKG);
   mesaoInd(IND[0]);mesaoBip1(B);mesaoBip2(C);
   const V=pw2('Vinicius','Tratativas',{vest:0xffd24a,skin:SKIN[1]},9.0,-3.2,0);tratLoop(V);IND[0].agile=1.6;
 }
@@ -2104,7 +2105,7 @@ $('#bTags').onclick=()=>{tagsOn=!tagsOn;$('#bTags').classList.toggle('on',tagsOn
 $('#bRoof').onclick=()=>{roofOn=!roofOn;roofGrp.visible=roofOn;$('#bRoof').classList.toggle('on',roofOn);if(roofOn)unfollow();};
 function setMode(m){
   mode=m;grpProc.visible=m==='proc';grpExp.visible=m==='exp';
-  [...$('#modes').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  [...$('#modes').children].forEach(b=>{if(b.dataset.m)b.classList.toggle('on',b.dataset.m===m);});{const es=$('#estr');if(es)es.style.display=m==='proc'?'flex':'none';}
   if(follow&&(follow.type==='car'||follow.type==='truck'||(follow.mode&&follow.mode!=='all'&&follow.mode!==m)))unfollow();
   fpOnMode(m);
 }
@@ -2113,7 +2114,7 @@ if(OPS){document.body.classList.add('ops');document.querySelectorAll('#opMenu bu
 $('#opBtn').onclick=e=>{e.stopPropagation();if(OPS)$('#opWrap').classList.toggle('open');};
 document.addEventListener('click',()=>$('#opWrap').classList.remove('open'));
 document.querySelectorAll('#opMenu button').forEach(b=>b.onclick=()=>{$('#opWrap').classList.remove('open');if(!b.classList.contains('cur'))location.href=b.dataset.href;});
-$('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);});
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){if(window.RAILG){RAILG.visible=b.dataset.e==='trilho';HOOKG.visible=!RAILG.visible;}[...$('#estr').children].forEach(q=>q.classList.toggle('on',q===b));return;}setMode(b.dataset.m);});
 addEventListener('keydown',e=>{
   if(e.code==='Space'){e.preventDefault();togglePlay();}
   if(e.key==='1')setMode('proc');if(e.key==='2')setMode('exp');
