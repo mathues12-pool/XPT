@@ -1458,10 +1458,10 @@ async function bipAt(w,pt){                                          // laser do
   const s=w.gun;if(!s){await wait(0.35);return;}
   const a=s.beam.parent.localToWorld(new T.Vector3(0,0.04,0.2)),b=pt.clone(),L=Math.max(0.05,a.distanceTo(b));
   const m=new T.Mesh(new T.ConeGeometry(0.07,L,4,1,true),new T.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:0.6,side:T.DoubleSide,depthWrite:false,toneMapped:false}));
-  m.position.copy(a).lerp(b,0.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),a.clone().sub(b).normalize());scene.add(m);
-  const dot=new T.Mesh(new T.PlaneGeometry(0.22,0.03),new T.MeshBasicMaterial({color:0xff3030,toneMapped:false}));dot.position.copy(b);dot.position.y+=0.175;dot.rotation.x=-PI/2;scene.add(dot);
+  m.position.copy(a).lerp(b,0.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),a.clone().sub(b).normalize());P.add(m);
+  const dot=new T.Mesh(new T.PlaneGeometry(0.22,0.03),new T.MeshBasicMaterial({color:0xff3030,toneMapped:false}));dot.position.copy(b);dot.position.y+=0.175;dot.rotation.x=-PI/2;P.add(dot);
   s.led.material.color.setHex(0x22ff88).convertSRGBToLinear();await wait(0.4);
-  scene.remove(m);scene.remove(dot);m.geometry.dispose();await wait(0.15);s.led.material.color.setHex(0x149e55).convertSRGBToLinear();}
+  P.remove(m);P.remove(dot);m.geometry.dispose();await wait(0.15);s.led.material.color.setHex(0x149e55).convertSRGBToLinear();}
 async function scanOnTable(w,p,k,d){                                 // pacote na mesa à frente -> bipa -> pega de volta
   const fz=w.home[1]>1.7?-1:1,x=w.g.position.x,sp=new T.Vector3(x,slotY(null,0),w.home[1]+fz*0.85);
   await faceTo(w,x,w.home[1]+fz*2);await mesaoPass(w,p,sp,0.22,0.05);p.rotation.y=0;w.pose='reach';await wait(0.12);
@@ -1521,7 +1521,7 @@ window.__present=function(k){
   if(!P0){view.anchor=null;$('#bHome').click();return;}
   if(FP.on)exitFPS();if(roofOn)$('#bRoof').click();if(mode!==P0[0])setMode(P0[0]);view.anchor=null;view.target.set(P0[1],0,P0[2]);view.zoomT=P0[3];view.azT=P0[4];view.el=P0[5];
 };
-const SIMDEF={b1:1,b2:1,d1:0.9,d2:0,s:0,di:0,nSort:8,x1:0,x2:0,xi:0,stackI:0,stack1:0};Object.assign(SIMC,SIMDEF,{vol:'normal'});
+const SIMDEF={b1:1,b2:1,d1:0.9,d2:0,s:0,di:0,nSort:8,x1:0,x2:0,xi:0,stackI:0,stack1:0};Object.assign(SIMC,SIMDEF,{vol:'alta'});
 window.__simc=function(m){Object.assign(SIMC,SIMDEF);M2MAX=7;IND[0].agile=1.6;
   if(m==='r1'){SIMC.b1=0.3;SIMC.b2=1.6;SIMC.d1=0;SIMC.d2=2.6;SIMC.stack1=1;IND[0].agile=2.8;}
   if(m==='indr'){SIMC.stackI=1;SIMC.d1=2.2;IND[0].agile=2.8;}                                      // indução mais rápida que o 1º Sorting: pilha na indução                       // 1º rápido, 2º lento
@@ -2507,7 +2507,7 @@ window.__sim={GLB,cam,scene,renderer,sun,sim,actors,routes,GAI,GAIX,view,DESC,FE
     items.forEach(([k,lab],i)=>{const b=document.createElement('button');b.textContent=lab;b.onclick=()=>{fn(k);if(title==='Simulação')[...box.children].forEach(q=>q.classList.toggle('on',q===b));};if(title==='Simulação'&&i===0)b.classList.add('on');box.appendChild(b);});
     sec.appendChild(hd);sec.appendChild(box);ctrl.appendChild(document.createElement('hr'));ctrl.appendChild(sec);};
   mk('Apresentação',[['geral','Visão geral'],['descarga','Descarga da carreta'],['inducao','Indução'],['bipagens','Processamento'],['sort1','1º Sorting'],['sort2','2º Sorting'],['separacao','Separação nas ruas'],['tratativas','Área de tratativas'],['expedicao','Expedição'],['gerente','Gerente da expedição']],k=>window.__present(k));
-  const SCN=[['normal','Ritmo normal','bipagens'],['ind','Indução lenta','inducao'],['s1','1º Sorting lento','sort1'],['s2','2º Sorting lento','sort2'],['sep','Separação lenta','bipagens'],['indr','Indução rápida','inducao'],['r1','1º Sorting rápido','bipagens'],['r12','1º e 2º Sorting rápidos','bipagens']];
+  const SCN=[['normal','Ritmo normal','bipagens'],['ind','Indução lenta','inducao'],['indr','Indução rápida','inducao'],['s1','1º Sorting lento','sort1'],['r1','1º Sorting rápido','bipagens'],['s2','2º Sorting lento','sort2'],['r12','2º Sorting rápido','bipagens'],['sep','Separação lenta','bipagens']];
   const SOL={ind:['Mais produtividade na indução','+1 pessoa na indução'],s1:['Mais produtividade no 1º Sorting','+1 pessoa no 1º Sorting'],s2:['Mais produtividade no 2º Sorting','+1 pessoa no 2º Sorting'],
     r1:['Mais produtividade no 2º Sorting','+1 pessoa no 2º Sorting'],indr:['Mais produtividade no 1º Sorting','+1 pessoa no 1º Sorting'],r12:['Mais produtividade na separação','Mais pessoas na separação'],sep:['Mais produtividade na separação','Mais pessoas na separação']};
   let solBox=null;
@@ -2518,10 +2518,8 @@ window.__sim={GLB,cam,scene,renderer,sun,sim,actors,routes,GAI,GAIX,view,DESC,FE
    window.showSol=k=>{solBox.innerHTML='';const s=SOL[k];const bt=[...box.querySelectorAll(':scope > button')][SCN.findIndex(q=>q[0]===k)];if(bt)box.insertBefore(solBox,bt.nextSibling);if(!s){solBox.style.display='none';return;}solBox.style.display='flex';solBox.appendChild(lab('Soluções para este cenário'));
      [['prod','✔ '+s[0]],['staff','✔ '+s[1]]].forEach(([t,txt])=>{const b=document.createElement('button');b.textContent=txt;b.onclick=()=>{window.__sol(t);[...solBox.querySelectorAll('button')].forEach(q=>q.classList.toggle('on',q===b));};solBox.appendChild(b);});};
    showSol('normal');
-   box.appendChild(lab('Volumetria'));const vb=document.createElement('div');vb.className='volbox';box.appendChild(vb);
-   [['normal','Normal'],['alta','Alta']].forEach(([v,t],i)=>{const b=document.createElement('button');b.textContent=t;if(!i)b.classList.add('on');b.onclick=()=>{window.__vol(v);[...vb.children].forEach(q=>q.classList.toggle('on',q===b));};vb.appendChild(b);});
    const st=document.createElement('div');st.className='simst';box.appendChild(st);
-   setInterval(()=>{if(!window.__simStat)return;const s=window.__simStat();st.innerHTML='Na indução: <b>'+s.ind+'</b><br>Entre os sortings: <b>'+s.mid+'</b> / '+s.midMax+'<br>Para separar: <b>'+s.sep+'</b> / '+s.sepMax+'<br>Separadores: <b>'+s.nSort+'</b> · Volumetria: <b>'+s.vol+'</b>';},500);}
+   setInterval(()=>{if(!window.__simStat)return;const s=window.__simStat();st.innerHTML='Na indução: <b>'+s.ind+'</b><br>Entre os sortings: <b>'+s.mid+'</b> / '+s.midMax+'<br>Para separar: <b>'+s.sep+'</b> / '+s.sepMax+'<br>Separadores: <b>'+s.nSort+'</b>';},500);}
   ctrl.appendChild(document.createElement('hr'));
   {const tg=document.createElement('button');tg.className='ctrlTog';tg.title='Mostrar / ocultar o painel (tecla H)';const upd=()=>tg.textContent=document.body.classList.contains('ctrlHidden')?'☰ Mostrar painel':'✕ Ocultar painel';upd();
    tg.onclick=()=>{document.body.classList.toggle('ctrlHidden');upd();};document.body.appendChild(tg);addEventListener('keydown',e=>{if((e.key==='h'||e.key==='H')&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')){tg.click();}});}
