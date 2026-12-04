@@ -1521,7 +1521,7 @@ window.__present=function(k){
   if(!P0){view.anchor=null;$('#bHome').click();return;}
   if(FP.on)exitFPS();if(roofOn)$('#bRoof').click();if(mode!==P0[0])setMode(P0[0]);view.anchor=null;view.target.set(P0[1],0,P0[2]);view.zoomT=P0[3];view.azT=P0[4];view.el=P0[5];
 };
-const SIMDEF={b1:1,b2:1,d1:0.9,d2:0,s:0,di:0,nSort:8,x1:0,x2:0,xi:0,stackI:0,stack1:0};Object.assign(SIMC,SIMDEF,{vol:'alta'});
+const SIMDEF={b1:1,b2:1,d1:0.9,d2:0,s:0,di:0,nSort:8,x1:0,x2:0,xi:0,stackI:0,stack1:0,fixRuas:0,sacas:0};Object.assign(SIMC,SIMDEF,{vol:'alta'});
 window.__simc=function(m){Object.assign(SIMC,SIMDEF);M2MAX=7;IND[0].agile=1.6;
   if(m==='r1'){SIMC.b1=0.3;SIMC.b2=1.6;SIMC.d1=0;SIMC.d2=2.6;SIMC.stack1=1;IND[0].agile=2.8;}
   if(m==='indr'){SIMC.stackI=1;SIMC.d1=2.2;IND[0].agile=2.8;}                                      // indução mais rápida que o 1º Sorting: pilha na indução                       // 1º rápido, 2º lento
@@ -1536,7 +1536,7 @@ window.__sol=function(t){const m=window.__simMode;window.__simc(m,true);window._
   if(m==='ind'){if(t==='prod'){SIMC.di=0;IND[0].agile=2.6;}else SIMC.xi=1;}
   if(m==='s1'||m==='indr'){if(t==='prod'){SIMC.d1=0;SIMC.b1=0.6;}else SIMC.x1=1;}
   if(m==='s2'||m==='r1'){if(t==='prod'){SIMC.d2=0;SIMC.b2=0.4;}else SIMC.x2=1;}
-  if(m==='sep'||m==='r12'){if(t==='prod'){SIMC.s=0;}else SIMC.nSort=11;}
+  if(m==='sep'||m==='r12'){SIMC.fixRuas=1;if(t==='prod'){SIMC.s=0;}else if(t==='staff'){SIMC.nSort=11;}else{SIMC.sacas=1;SIMC.s=0;}}
 };
 const SIMSTATE={normal:[5,2,3],indr:[18,1,2],r1:[9,30,0],r12:[9,13,22],ind:[0,0,0],s1:[9,0,0],s2:[9,13,1],sep:[6,9,24],ok:[5,2,3]};
 function fillSlots(list,n,yf){
@@ -1558,15 +1558,78 @@ window.__vol=v=>{SIMC.vol=v;
   if(v==='baixa')window.__simApply('ind');else if(v==='alta')fillSlots(MIN,9,s=>slotY(s));
 };
 window.__lxStep=dt=>stepTasks(dt);window.__simStat=()=>({ind:MIN.filter(s=>s.p).length,mid:MSQ.filter(s=>s.p).length,midMax:MSQ.length/2,sep:M2SLOTS.filter(s=>s.p).length,sepMax:M2SLOTS.length,vol:SIMC.vol,nSort:Math.min(SIMC.nSort,11),who:actors.filter(a=>/Sorting|Indução/.test(a.role||'')).map(a=>a.name+': '+a.status),minr:MIN.map(s=>(s.p?1:0)+(s.res?'r':'')).join()});
+const SAC_CAP=8,SACAS=[],TCAGES=[];let SACG=null;
+const SACCOL=[0xee4d2d,0x2563eb,0x16a34a,0xf59e0b,0x9333ea,0x0891b2];
+function buildSacas(){                                               // 6 sacas (uma por rota) presas por gancho na lateral da mesa 2 + 3 gaiolas de transporte
+  if(SACG)return;SACG=new T.Group();SACG.visible=false;P.add(SACG);
+  const bagM=M(0xf1eee6,{roughness:0.95}),hk=M(0x59616d,{metalness:0.6,roughness:0.4});
+  [10.15,11.2,12.25].forEach((x,i)=>[[0.75,-1],[2.65,1]].forEach(([ze,f],j)=>{
+    const route=j*3+i,zb=ze+f*0.24,g=new T.Group();g.position.set(x,TBL_Y-0.02,zb);SACG.add(g);
+    box(0.05,0.04,0.3,hk,0,0.06,-f*0.12,g);box(0.04,0.12,0.04,hk,0,0.0,0,g);
+    const bag=new T.Mesh(new T.CylinderGeometry(0.2,0.15,0.62,12,1,true),bagM);bag.material.side=T.DoubleSide;bag.position.y=-0.33;bag.castShadow=true;g.add(bag);
+    const bot=new T.Mesh(new T.CircleGeometry(0.15,12),bagM);bot.rotation.x=PI/2;bot.position.y=-0.64;g.add(bot);
+    const band=new T.Mesh(new T.CylinderGeometry(0.205,0.2,0.08,12,1,true),M(SACCOL[route]));band.position.y=-0.1;g.add(band);
+    const peek=box(0.26,0.18,0.26,PKGMATS[route%PKGMATS.length],0,-0.12,0,g);peek.visible=false;
+    SACAS.push({route,x,zb,f,stand:[x,f<0?-0.05:3.4],face:f<0?0:PI,n:rint(0,3),inc:0,taken:false,g,bag,peek});}));
+  SACAS.forEach(updBag);
+  [10.2,11.4,12.6].forEach(x=>{const g=new T.Group();g.position.set(x,0,4.35);SACG.add(g);
+    box(1.1,0.16,1.1,0x55607a,0,FLOOR+0.12,0,g);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(0.05,1.62,0.05,0x9aa6b8,a*0.53,FLOOR+1.01,b*0.53,g));
+    [[0,-0.53,0],[0,0.53,0],[-0.53,0,PI/2],[0.53,0,PI/2]].forEach(([px,pz,r],k)=>{if(k===1)return;const p=new T.Mesh(panelGeo,panelMat);p.position.set(px,FLOOR+0.96,pz);p.rotation.y=r;g.add(p);});
+    const sk=box(0.42,0.55,0.42,0xf1eee6,0,FLOOR+0.5,0,g);sk.visible=false;
+    TCAGES.push({g,home:[x,4.35],busy:false,sk});});
+}
+function updBag(s){const k=Math.min(1,s.n/SAC_CAP);s.bag.scale.set(0.7+0.3*k,1,0.7+0.3*k);s.peek.visible=s.n>0;s.peek.position.y=-0.6+0.5*k;}
+const mineRua=(idx,num)=>{const n=Math.max(1,Math.min(SIMC.nSort,11));return Math.min(n-1,Math.floor((num-1)*n/14))===idx;};
+async function walkTo(w,pt,spd){const z0=w.g.position.z,same=Math.abs(z0-pt[1])<0.6||(Math.sign(z0-1.7)===Math.sign(pt[1]-1.7)&&w.g.position.x<13.3);
+  await moveAlong(w,same?[pt]:[[13.6,z0],[13.6,pt[1]],pt],spd||3.6);}
+async function pushCage(w,tc,pts,spd){let on=true;
+  run(()=>{if(!on)return true;const a=w.g.rotation.y;tc.g.position.set(w.g.position.x+Math.sin(a)*1.0,0,w.g.position.z+Math.cos(a)*1.0);tc.g.rotation.y=a;return false;});
+  w.pose='push';await moveAlong(w,pts,spd||3.4);on=false;w.pose='idle';}
+async function sacaStep(w,idx){
+  // 1) saca cheia de uma rota minha: leva na gaiola de transporte até a frente da rua e passa a saca para a gaiola da rua
+  for(const s of SACAS){if(s.n<SAC_CAP||s.taken||s.inc)continue;
+    const gs=GAI.filter(g=>g.route===s.route&&!g.away&&g.n+g.inc<GCAP&&mineRua(idx,g.num));const tc=TCAGES.find(t=>!t.busy);if(!gs.length||!tc)continue;
+    gs.sort((a,b)=>(a.n+a.inc)-(b.n+b.inc));const g=gs[0];s.taken=true;tc.busy=true;g.inc++;
+    w.status='Retirando a saca cheia · Rua '+String.fromCharCode(64+g.num);await walkTo(w,s.stand);await turnTo(w,s.face);w.pose='reach';await wait(0.4);
+    const k=s.n;s.n=0;updBag(s);s.taken=false;setCarry(w,[0,0,0,0,0,0].map(()=>M(0xf1eee6)));w.pose='idle';
+    w.status='Colocando a saca na gaiola';await walkTo(w,[tc.home[0],3.55]);await turnTo(w,0);setCarry(w,false);w.pose='reach';await wait(0.3);tc.sk.visible=true;w.pose='idle';
+    w.status='Levando a gaiola até a frente da Rua '+String.fromCharCode(64+g.num);
+    await pushCage(w,tc,[[13.6,3.55],[13.6,cz(g.h)],[g.x-g.side*1.2,cz(g.h)]]);
+    const sx=g.x+g.side*1.45;w.pose='reach';await wait(0.3);tc.sk.visible=false;setCarry(w,[0,0,0,0,0,0].map(()=>M(0xf1eee6)));w.pose='idle';
+    w.status='Passando a saca para a gaiola da Rua '+String.fromCharCode(64+g.num);
+    await moveAlong(w,[[sx,cz(g.h)],[sx,g.z]],4.2);await turnTo(w,-g.side*PI/2);setCarry(w,false);w.pose='reach';await wait(0.4);
+    g.n=Math.min(GCAP,g.n+k);g.inc--;setGai(g);w.pose='idle';
+    if(g.n>=GCAP&&!g.draining){g.draining=true;(async()=>{await wait(rnd(8,14));g.n=rint(0,2);g.draining=false;setGai(g);})();}
+    const cp=tc.g.position;await moveAlong(w,[[sx,cz(g.h)],[cp.x-Math.sin(tc.g.rotation.y)*1.0,cp.z-Math.cos(tc.g.rotation.y)*1.0]],3.4);
+    await turnTo(w,tc.g.rotation.y);w.status='Voltando com a gaiola para o mesão';
+    await pushCage(w,tc,[[13.6,cz(g.h)],[13.6,3.55],[tc.home[0],3.55]]);
+    tc.g.position.set(tc.home[0],0,tc.home[1]);tc.g.rotation.y=0;tc.busy=false;return;}
+  // 2) pega o pacote da mesa e põe na saca da rota (perto, sem andar até a rua)
+  const cand=M2SLOTS.filter(s=>s.p&&!s.taken&&!(s.l===0&&M2SLOTS.some(q=>q.l===1&&q.x===s.x&&q.z===s.z&&(q.p||q.res)))).sort((a,b)=>a.t-b.t);
+  const fit=(sl,ex)=>SACAS.find(q=>q.route===sl.p.userData.route&&!q.taken&&q.n+q.inc+(ex===q?1:0)<SAC_CAP);
+  for(const sl of cand){const sc=fit(sl);if(!sc)continue;
+    const sz=sl.z<1.7?-0.05:3.4;sl.taken=true;sc.inc++;
+    const sl2=cand.find(q=>q!==sl&&!q.taken&&q.p&&(q.z<1.7)===(sl.z<1.7)&&Math.abs(q.x-sl.x)<1.3&&fit(q,sc));const sc2=sl2?fit(sl2,sc):null;if(sl2){sl2.taken=true;sc2.inc++;}
+    w.status=sl2?'Pegando 2 pacotes na mesa':'Pegando pacote na mesa';if(SIMC.s)await wait(SIMC.s);
+    const got=[];for(const q of sl2?[sl,sl2]:[sl]){await walkTo(w,[q.x,sz],4.2);await turnTo(w,sz<1?0:PI);w.pose='reach';await wait(0.15);const p=q.p;q.p=null;q.taken=false;P.remove(p);got.push(p);setCarry(w,p.material);w.pose='idle';}
+    for(const [p,s] of [[got[0],sc]].concat(sl2?[[got[1],sc2]]:[])){
+      w.status='Colocando na saca · '+DESTS[s.route];await walkTo(w,s.stand,4.2);await turnTo(w,s.face);
+      P.add(p);p.position.copy(handsWorld(w));if(p===got[got.length-1])setCarry(w,false);w.pose='reach';await flyTo(p,new T.Vector3(s.x,TBL_Y-0.05,s.zb),0.2,0.15);P.remove(p);
+      s.n++;s.inc--;updBag(s);w.pose='idle';}
+    return;}
+  w.pose='idle';w.status=cand.length?'Sacas cheias aguardando retirada':'Aguardando pacotes';await wait(0.4);
+}
+window.__sacDbg=()=>({s:SACAS.map(s=>s.route+':'+s.n+'/'+s.inc+(s.taken?'T':'')).join(' '),tc:TCAGES.map(t=>t.busy?1:0).join(''),w:(window.__sepW||[]).slice(0,SIMC.nSort).map(w=>w.status).join(' ; ')});
 async function sorterLoop(w,idx){
-  await wait(idx*0.9);
+  (window.__sepW=window.__sepW||[])[idx]=w;await wait(idx*0.9);
   while(true){
     if(w.breakReq){await takeBreak(w);continue;}
     if(idx>=SIMC.nSort){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
+    if(SIMC.sacas){buildSacas();SACG.visible=true;await sacaStep(w,idx);continue;}else if(SACG&&SACG.visible)SACG.visible=false;
     const cand=M2SLOTS.filter(s=>s.p&&!s.taken&&!(s.l===0&&M2SLOTS.some(q=>q.l===1&&q.x===s.x&&q.z===s.z&&(q.p||q.res))));
     let job=null;cand.sort((a,b)=>a.t-b.t);
-    for(const s of cand){const r=s.p.userData.route;const gs=GAI.filter(g=>g.route===r&&!g.away&&g.n+g.inc<GCAP);if(gs.length){gs.sort((a,b)=>(a.n+a.inc)-(b.n+b.inc));job={s,g:gs[0]};break;}}
-    if(!job){w.status=cand.length?'Gaiolas da rota cheias':'Aguardando pacotes';w.pose='idle';
+    for(const s of cand){const r=s.p.userData.route;const gs=GAI.filter(g=>g.route===r&&!g.away&&g.n+g.inc<GCAP&&(!SIMC.fixRuas||mineRua(idx,g.num)));if(gs.length){gs.sort((a,b)=>(a.n+a.inc)-(b.n+b.inc));job={s,g:gs[0]};break;}}
+    if(!job){w.status=cand.length?(SIMC.fixRuas?'Aguardando pacotes das minhas ruas':'Gaiolas da rota cheias'):'Aguardando pacotes';w.pose='idle';
       if(!near(w,w.home[0],w.home[1]))await moveAlong(w,[[13.6,w.g.position.z>3?3.3:w.g.position.z],w.home],3.4);
       await wait(0.5);continue;}
     const {s,g}=job;s.taken=true;g.inc++;
@@ -1781,7 +1844,7 @@ async function carCycle(r,instant){
 }
 
 // equipe fixa da expedição
-document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;right:12px;bottom:58px;z-index:5;font:11px system-ui,sans-serif;color:#6b7a99;opacity:.8;pointer-events:none">Alguns objetos 3D: NVIDIA SimReady Assets (CC BY 4.0)</div>');
+
 function swapGun(gun,parts,led,beam){                                    // leitor de mão no estilo pistola (cabeça arredondada, cabo inclinado)
   parts.forEach(p=>p.visible=false);
   const body=M(0x3b3f45,{roughness:0.55}),dark=M(0x202327,{roughness:0.6}),top=M(0x50565e,{roughness:0.45}),win=new T.MeshBasicMaterial({color:0x0a0c0f});
@@ -2509,17 +2572,16 @@ window.__sim={GLB,cam,scene,renderer,sun,sim,actors,routes,GAI,GAIX,view,DESC,FE
   mk('Apresentação',[['geral','Visão geral'],['descarga','Descarga da carreta'],['inducao','Indução'],['bipagens','Processamento'],['sort1','1º Sorting'],['sort2','2º Sorting'],['separacao','Separação nas ruas'],['tratativas','Área de tratativas'],['expedicao','Expedição'],['gerente','Gerente da expedição']],k=>window.__present(k));
   const SCN=[['normal','Ritmo normal','bipagens'],['ind','Indução lenta','inducao'],['indr','Indução rápida','inducao'],['s1','1º Sorting lento','sort1'],['r1','1º Sorting rápido','bipagens'],['s2','2º Sorting lento','sort2'],['r12','2º Sorting rápido','bipagens'],['sep','Separação lenta','bipagens']];
   const SOL={ind:['Mais produtividade na indução','+1 pessoa na indução'],s1:['Mais produtividade no 1º Sorting','+1 pessoa no 1º Sorting'],s2:['Mais produtividade no 2º Sorting','+1 pessoa no 2º Sorting'],
-    r1:['Mais produtividade no 2º Sorting','+1 pessoa no 2º Sorting'],indr:['Mais produtividade no 1º Sorting','+1 pessoa no 1º Sorting'],r12:['Mais produtividade na separação','Mais pessoas na separação'],sep:['Mais produtividade na separação','Mais pessoas na separação']};
+    r1:['Mais produtividade no 2º Sorting','+1 pessoa no 2º Sorting'],indr:['Mais produtividade no 1º Sorting','+1 pessoa no 1º Sorting'],r12:['Mais produtividade (cada pessoa com suas ruas)','Mais pessoas (cada uma com suas ruas)','Sacas penduradas no mesão + gaiolas'],sep:['Mais produtividade (cada pessoa com suas ruas)','Mais pessoas (cada uma com suas ruas)','Sacas penduradas no mesão + gaiolas']};
   let solBox=null;
   mk('Simulação',SCN.map(s=>[s[0],(s[0]==='normal'?'':'⚠ ')+s[1]]),k=>{window.__simc(k);window.__present(SCN.find(s=>s[0]===k)[2]);showSol(k);});
   {const box=ctrl.querySelectorAll('.sec .items')[1];
    const lab=t=>{const d=document.createElement('div');d.className='sublab';d.textContent=t;return d;};
    solBox=document.createElement('div');solBox.className='solbox';box.appendChild(solBox);
    window.showSol=k=>{solBox.innerHTML='';const s=SOL[k];const bt=[...box.querySelectorAll(':scope > button')][SCN.findIndex(q=>q[0]===k)];if(bt)box.insertBefore(solBox,bt.nextSibling);if(!s){solBox.style.display='none';return;}solBox.style.display='flex';solBox.appendChild(lab('Soluções para este cenário'));
-     [['prod','✔ '+s[0]],['staff','✔ '+s[1]]].forEach(([t,txt])=>{const b=document.createElement('button');b.textContent=txt;b.onclick=()=>{window.__sol(t);[...solBox.querySelectorAll('button')].forEach(q=>q.classList.toggle('on',q===b));};solBox.appendChild(b);});};
+     [['prod','✔ '+s[0]],['staff','✔ '+s[1]]].concat(s[2]?[['sacas','✔ '+s[2]]]:[]).forEach(([t,txt])=>{const b=document.createElement('button');b.textContent=txt;b.onclick=()=>{window.__sol(t);[...solBox.querySelectorAll('button')].forEach(q=>q.classList.toggle('on',q===b));};solBox.appendChild(b);});};
    showSol('normal');
-   const st=document.createElement('div');st.className='simst';box.appendChild(st);
-   setInterval(()=>{if(!window.__simStat)return;const s=window.__simStat();st.innerHTML='Na indução: <b>'+s.ind+'</b><br>Entre os sortings: <b>'+s.mid+'</b> / '+s.midMax+'<br>Para separar: <b>'+s.sep+'</b> / '+s.sepMax+'<br>Separadores: <b>'+s.nSort+'</b>';},500);}
+}
   ctrl.appendChild(document.createElement('hr'));
   {const tg=document.createElement('button');tg.className='ctrlTog';tg.title='Mostrar / ocultar o painel (tecla H)';const upd=()=>tg.textContent=document.body.classList.contains('ctrlHidden')?'☰ Mostrar painel':'✕ Ocultar painel';upd();
    tg.onclick=()=>{document.body.classList.toggle('ctrlHidden');upd();};document.body.appendChild(tg);addEventListener('keydown',e=>{if((e.key==='h'||e.key==='H')&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')){tg.click();}});}
