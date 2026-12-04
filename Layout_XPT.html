@@ -84,6 +84,10 @@ body:not(.ops) .opBtn svg{display:none}body:not(.ops) .opBtn{cursor:default;poin
 .ctrl .row3{display:flex;gap:2px;justify-content:center}
 .ctrl .sec .hd{font-weight:700!important;color:#1f2a44!important}
 .ctrl .items{padding-left:10px;flex-direction:column}
+.ctrl .sublab{font:700 11px system-ui,sans-serif;color:#6b7a99;text-transform:uppercase;letter-spacing:.04em;margin:6px 0 2px}
+.ctrl .solbox{flex-direction:column;gap:2px;background:#fff4ef;border-radius:8px;padding:2px 6px 4px}
+.ctrl .volbox{display:flex;gap:2px}
+.ctrl .volbox button{flex:1;justify-content:center!important;padding:5px 6px!important}
 .ctrl .simst{font:500 11.5px system-ui,sans-serif;color:#33415c;background:#eef2f9;border-radius:8px;padding:6px 9px;margin:4px 0 2px;line-height:1.45}
 .ctrl .simst b{color:#ee4d2d}
 .ctrl .items button{min-height:28px!important;font-size:12px!important;font-weight:500!important}
@@ -591,7 +595,7 @@ function makeGaylord(n){
   const fill=new T.Mesh(fillGeo,M(0xd8b98d));fill.position.y=0.16;fill.rotation.y=PI/4;g.add(fill);
   const top=new T.Group();g.add(top);
   for(let i=0;i<16;i++){const l=i<9?0:i<14?1:2,r=l===0?0.42:l===1?0.26:0.08,a=i*2.4;               // monte de pacotes que passa da borda
-    const m=new T.Mesh(G(rnd(0.26,0.4),rnd(0.18,0.28),rnd(0.24,0.36)),M(pick(PKGCOLS)));m.position.set(Math.cos(a)*r*rnd(0.5,1),0.1+l*0.22,Math.sin(a)*r*rnd(0.5,1));m.rotation.set(rnd(-0.15,0.15),rnd(0,1.5),rnd(-0.15,0.15));m.castShadow=true;top.add(m);}
+    const m=new T.Mesh(G(rnd(0.26,0.4),rnd(0.18,0.28),rnd(0.24,0.36)),pick(PKGMATS));m.position.set(Math.cos(a)*r*rnd(0.5,1),0.1+l*0.22,Math.sin(a)*r*rnd(0.5,1));m.rotation.set(rnd(-0.15,0.15),rnd(0,1.5),rnd(-0.15,0.15));m.castShadow=true;top.add(m);}
   const film=new T.Mesh(new T.CylinderGeometry(1.3*SQ,1.32*SQ,GL_H+0.6,4,1,false),GL_FILM);film.position.y=0.14+(GL_H+0.6)/2;film.rotation.y=PI/4;g.add(film);
   g.userData={n,max:n,fill,top,film,kind:'gaylord'};setUnit(g);return g;
 }
@@ -902,8 +906,10 @@ function glbSit(w){
   ['Left','Right'].forEach(sd=>{const up=B[sd+'UpLeg'],lo=B[sd+'Leg'],ft=B[sd+'Foot'];if(!up||!lo||!ft)return;
     const a=up.getWorldPosition(new T.Vector3()),b=lo.getWorldPosition(new T.Vector3());ikRot(up,b.sub(a),fw.clone().addScaledVector(dn,0.06));
     const b2=lo.getWorldPosition(new T.Vector3()),c=ft.getWorldPosition(new T.Vector3());ikRot(lo,c.sub(b2),dn.clone().addScaledVector(fw,0.1));});
-  const ty=w.typing?1:0,y=w.sitH+0.12+ty*w.thigh*0.62,z=w.thigh*(0.55+ty*0.5),tt=performance.now()/1000;
-  ikArm(w,'Left',g.localToWorld(new T.Vector3(w.lside*0.16,y+ty*Math.max(0,Math.sin(tt*13))*0.03,z)),w.lside);ikArm(w,'Right',g.localToWorld(new T.Vector3(-w.lside*0.16,y+ty*Math.max(0,Math.sin(tt*13+1.7))*0.03,z)),-w.lside);
+  if(w.deskY&&B.Hips){const hp=B.Hips.getWorldPosition(new T.Vector3()),rt=new T.Vector3().crossVectors(fw,new T.Vector3(0,1,0)).normalize(),tt=performance.now()/1000;
+    [['Left',w.lside,0],['Right',-w.lside,1.7]].forEach(([sd,ls,ph])=>{const t=hp.clone().addScaledVector(fw,0.48).addScaledVector(rt,(sd==='Left'?-1:1)*0.16);t.y=w.deskY+0.06+Math.max(0,Math.sin(tt*13+ph))*0.03;ikArm(w,sd,t,ls);});}
+  else{const y=w.sitH+0.12,z=w.thigh*0.55;
+  ikArm(w,'Left',g.localToWorld(new T.Vector3(w.lside*0.2,y,z)),w.lside);ikArm(w,'Right',g.localToWorld(new T.Vector3(-w.lside*0.2,y,z)),-w.lside);}
 }
 const _ik={S:new T.Vector3(),E:new T.Vector3(),H:new T.Vector3(),d:new T.Vector3(),p:new T.Vector3(),q:new T.Quaternion(),wq:new T.Quaternion(),pq:new T.Quaternion()};
 function ikRot(bone,from,to){                     // gira o osso (em espaço do mundo) para que "from" aponte para "to"
@@ -1193,7 +1199,8 @@ function makeTruck(){
   g.userData.actor=t;P.add(g);
   const sackIdx=new Set();while(sackIdx.size<3)sackIdx.add(rint(0,11));
   let k=0;
-  for(let i=0;i<6;i++)[-0.65,0.65].forEach(lat=>{const d=13-1.35*i,sk=sackIdx.has(k++);const u=sk?makeSackPallet(rint(14,18)):makeGaylord(rint(14,18));g.add(u);u.position.set(lat,0.6,-7+d);t.loads.push({g:u,d,lat,kind:sk?'sack':'gaylord'});});
+  const VN=SIMC.vol==='alta'?[24,30]:SIMC.vol==='baixa'?[5,8]:[14,18],VR=SIMC.vol==='baixa'?2:6;
+  for(let i=0;i<VR;i++)[-0.65,0.65].forEach(lat=>{const d=13-1.35*i,sk=sackIdx.has(k++);const u=sk?makeSackPallet(rint(VN[0],VN[1])):makeGaylord(rint(VN[0],VN[1]));g.add(u);u.position.set(lat,0.6,-7+d);t.loads.push({g:u,d,lat,kind:sk?'sack':'gaylord'});});
   return t;
 }
 const TK={
@@ -1221,7 +1228,7 @@ const supP=(()=>{const w=makeWorker('Simone','Gerente',{keepVest:true,vest:0xf4f
 // ciclo da carreta
 async function truckCycle(instant){
   while(true){
-    if(!instant){await wait(rnd(6,12));while(DESC.filter(s=>s.g).length>7)await wait(1);await gateAcquire('proc',1);}
+    if(!instant){await wait(SIMC.vol==='baixa'?rnd(40,55):SIMC.vol==='alta'?rnd(1,2):rnd(6,12));while(DESC.filter(s=>s.g).length>7)await wait(1);await gateAcquire('proc',1);}
     const t=makeTruck();procTruck=t;
     if(instant){const l=TK.rev[TK.rev.length-1];t.g.position.set(l[0],FLOOR,l[1]);t.g.rotation.y=l[2];}
     else{await driveKeys(t,TK.in,7,0.46);await driveKeys(t,TK.rev,2.8,0.46);gateRelease('proc',1);}
@@ -1396,13 +1403,14 @@ async function mesaoInd(w){                                           // induç�
   await wait(1);
   while(true){
     if(w.breakReq){await takeBreak(w);continue;}
+    if(w.extra&&!SIMC[w.extra]){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
     const fs=FEED.filter(f=>f.g&&f.g.userData.n>0&&!f.res),sl=MIN.find(s=>!s.p&&!s.res);
-    if(!fs.length||!sl){w.pose='idle';w.status=!sl?'Aguardando a 1ª bipagem':'Aguardando gaylord / saca';await faceTo(w,2.35,1.7);await wait(0.35);continue;}
+    if(!fs.length||!sl){w.pose='idle';w.status=!sl?'Aguardando o 1º Sorting':'Aguardando gaylord / saca';await faceTo(w,2.35,1.7);await wait(0.35);continue;}
     const f=fs[Math.floor(Math.random()*fs.length)];f.res=true;sl.res=true;
     w.status=f.g.userData.kind==='sack'?'Retirando pacotes das sacas':'Retirando pacotes da gaylord';
     await faceTo(w,f.x,f.z);w.pose='low';await wait(0.2);
     f.g.userData.n--;setUnit(f.g);f.res=false;const p=makePkg(rint(0,5));setCarry(w,p.material);
-    w.status='Induzindo na mesa';await faceTo(w,sl.x,sl.z);
+    if(SIMC.di)await wait(SIMC.di);w.status='Induzindo na mesa';await faceTo(w,sl.x,sl.z);
     await mesaoPass(w,p,new T.Vector3(sl.x,slotY(sl),sl.z),0.25,0.08);p.rotation.y=rnd(-0.4,0.4);sl.p=p;sl.res=false;w.pose='idle';await wait(0.02);
   }
 }
@@ -1413,11 +1421,12 @@ async function mesaoBip1(w){                                         // 1ª bipa
   await wait(1.5);
   while(true){
     if(w.breakReq){await takeBreak(w);continue;}
+    if(w.extra&&!SIMC[w.extra]){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
     const s=MIN.filter(s=>s.p&&!s.res).sort((a,b)=>b.x-a.x)[0],d=MSQ.filter(q=>!q.p&&!q.res).sort((a,b)=>a.x-b.x)[0];
-    if(!s||!d){w.pose='idle';w.status=!d?'Mesa entre as bipagens cheia':'Aguardando pacote';await wait(0.25);continue;}
+    if(!s||!d){w.pose='idle';w.status=!d?'Mesa entre os sortings cheia':'Aguardando pacote';await wait(0.25);continue;}
     s.res=true;d.res=true;const k=SIMC.b1;w.status='Pegando o pacote';await faceTo(w,s.x,s.z);w.pose='reach';await wait(0.25*k);
     const p=s.p;s.p=null;s.res=false;P.remove(p);setCarry(w,p.material);w.pose='idle';
-    w.status='1ª bipagem';await scanOnTable(w,p,k,SIMC.d1);
+    w.status='1º Sorting';await scanOnTable(w,p,k,SIMC.d1);
     await faceTo(w,d.x,d.z);await mesaoPass(w,p,new T.Vector3(d.x,slotY(d),d.z),0.35,0.1);p.rotation.y=rnd(-0.4,0.4);d.p=p;d.res=false;w.pose='idle';await wait(0.1*k+xw(k));
   }
 }
@@ -1425,14 +1434,15 @@ async function mesaoBip2(w){                                         // 2ª bipa
   await wait(2);
   while(true){
     if(w.breakReq){await takeBreak(w);continue;}
+    if(w.extra&&!SIMC[w.extra]){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
     const s=MSQ.filter(q=>q.p&&!q.res).sort((a,b)=>b.x-a.x)[0];
     const busy=M2SLOTS.filter(q=>q.p||q.res).length,fr=busy>=M2MAX?[]:M2SLOTS.filter(q=>!q.p&&!q.res&&(q.l===0||M2SLOTS.some(r=>r.l===0&&r.x===q.x&&r.z===q.z&&r.p)));
     if(!s||!fr.length){w.pose='idle';w.status=s?'Mesa de acumulados cheia':'Aguardando pacote';await wait(0.25);continue;}
     const sl=fr.sort((a,b)=>a.l-b.l)[Math.floor(Math.random()*Math.min(6,fr.length))];sl.res=true;s.res=true;const k=SIMC.b2;
     w.status='Pegando o pacote';await faceTo(w,s.x,s.z);w.pose='reach';await wait(0.25*k);
     const p=s.p;s.p=null;s.res=false;P.remove(p);setCarry(w,p.material);w.pose='idle';
-    w.status='2ª bipagem';await scanOnTable(w,p,k,SIMC.d2);
-    if(Math.random()<0.1){const b=pick(BINS);if(b.n<10){sl.res=false;w.status=b.t[0]+b.t.slice(1).toLowerCase();await faceTo(w,b.x,b.z);
+    w.status='2º Sorting';await scanOnTable(w,p,k,SIMC.d2);
+    if(!w.extra&&Math.random()<0.1){const b=pick(BINS);if(b.n<10){sl.res=false;w.status=b.t[0]+b.t.slice(1).toLowerCase();await faceTo(w,b.x,b.z);
       await mesaoPass(w,p,new T.Vector3(b.x+rnd(-0.25,0.25),FLOOR+0.32+Math.min(b.n,5)*0.06,b.z+rnd(-0.25,0.25)),0.4,0.25);b.list.push(p);b.n++;w.pose='idle';await faceTo(w,w.g.position.x,2.0);await wait(0.1);continue;}}
     await faceTo(w,sl.x,sl.z);await mesaoPass(w,p,new T.Vector3(sl.x,slotY(sl,sl.l),sl.z),0.5,0.35);
     p.rotation.y=rnd(-0.4,0.4);sl.p=p;sl.res=false;sl.t=performance.now();w.pose='idle';await wait(0.1*k+xw(k));
@@ -1447,8 +1457,8 @@ async function bipAt(w,pt){                                          // laser do
   s.led.material.color.setHex(0x22ff88).convertSRGBToLinear();await wait(0.4);
   scene.remove(m);scene.remove(dot);m.geometry.dispose();await wait(0.15);s.led.material.color.setHex(0x149e55).convertSRGBToLinear();}
 async function scanOnTable(w,p,k,d){                                 // pacote na mesa à frente -> bipa -> pega de volta
-  const x=w.g.position.x,sp=new T.Vector3(x,slotY(null,0),1.0);
-  await faceTo(w,x,2.0);await mesaoPass(w,p,sp,0.22,0.05);p.rotation.y=0;w.pose='reach';await wait(0.12);
+  const fz=w.home[1]>1.7?-1:1,x=w.g.position.x,sp=new T.Vector3(x,slotY(null,0),w.home[1]+fz*0.85);
+  await faceTo(w,x,w.home[1]+fz*2);await mesaoPass(w,p,sp,0.22,0.05);p.rotation.y=0;w.pose='reach';await wait(0.12);
   await bipAt(w,sp);await wait(0.12*k+xw(k)+(d||0));
   await wait(0.1);P.remove(p);setCarry(w,p.material);w.pose='idle';}
 const BINS=[{x:7.2,t:'AVARIAS'},{x:8.4,t:'FORA DE ABRANGÊNCIA'},{x:9.6,t:'FALHAS'}].map(b=>Object.assign(b,{z:-1.35,n:0,list:[]}));
@@ -1464,11 +1474,17 @@ function foraBin(){
 }
 function mesaoLoops(){
   foraBin();
-  const B=pw2('Marcos','1ª bipagem',{vest:0x4e93e6,skin:SKIN[0]},3.6,0.15,0);
-  const C=pw2('Priscila','2ª bipagem',{vest:0x4e93e6,skin:SKIN[3],female:true},8.4,0.15,0);
+  const B=pw2('Marcos','1º Sorting',{vest:0x4e93e6,skin:SKIN[0]},3.6,0.15,0);
+  const C=pw2('Priscila','2º Sorting',{vest:0x4e93e6,skin:SKIN[3],female:true},8.4,0.15,0);
   giveGun(B);giveGun(C);window.RAILG=new T.Group();window.HOOKG=new T.Group();HOOKG.visible=false;P.add(RAILG,HOOKG);mesaoRail(RAILG);mesaoHook(3.6,HOOKG);mesaoHook(8.4,HOOKG);
   mesaoInd(IND[0]);mesaoBip1(B);mesaoBip2(C);
   const V=pw2('Vinicius','Tratativas',{vest:0xffd24a,skin:SKIN[1]},9.0,-3.2,0);tratLoop(V);IND[0].agile=1.6;
+  const X1=pw2('X1','1º Sorting',{vest:0x4e93e6,skin:SKIN[2]},3.6,3.3,PI);X1.extra='x1';giveGun(X1);
+  const X2=pw2('X2','2º Sorting',{vest:0x4e93e6,skin:SKIN[1],female:true},8.4,3.3,PI);X2.extra='x2';giveGun(X2);
+  const XI=pw2('XI','Indução',{vest:0x4e93e6,skin:SKIN[0]},2.75,3.35,PI);XI.extra='xi';
+  [X1,X2,XI].forEach(w=>w.g.visible=false);mesaoBip1(X1);mesaoBip2(X2);mesaoInd(XI);
+  const SX3=[0,1,2].map(i=>pw2('S'+i,'Triagem',{vest:0xff8a3d,skin:SKIN[(i+2)%4],female:i===1},13.6+((8+i)%2)*0.8,0.6+Math.floor((8+i)/2)*0.8,-PI/2));
+  SX3.forEach((w,i)=>{w.g.visible=false;sorterLoop(w,8+i);});
 }
 async function tratLoop(w){
   giveGun(w);let t=TRAT[0];const face=t=>turnTo(w,t.s>0?-PI/2:PI/2);
@@ -1494,21 +1510,34 @@ async function tratLoop(w){
 }
 /* apresentação (zoom por área) e cenários de simulação */
 window.__present=function(k){
-  const P0={geral:null,descarga:['proc',-20,1.5,3.0,0.5,0.85],inducao:['proc',0.5,2.4,4.2,0.35,0.8],bipagens:['proc',6.0,0.8,3.6,0.2,0.85],separacao:['proc',26,0,2.2,0.3,0.9],tratativas:['proc',8.4,-5.0,3.6,0.3,0.85],expedicao:['exp',-7,0,2.2,0.25,0.9],gerente:['exp',1.8,0,4.2,0.6,0.7]}[k];
+  const P0={geral:null,descarga:['proc',-20,1.5,3.0,0.5,0.85],inducao:['proc',0.5,2.4,4.2,0.35,0.8],bipagens:['proc',6.0,0.8,3.6,0.2,0.85],sort1:['proc',3.4,0.9,5.6,0.15,0.72],sort2:['proc',8.4,0.2,5.6,0.15,0.72],separacao:['proc',26,0,2.2,0.3,0.9],tratativas:['proc',8.4,-5.0,3.6,0.3,0.85],expedicao:['exp',-7,0,2.2,0.25,0.9],gerente:['exp',1.8,0,4.2,0.6,0.7]}[k];
   if(typeof unfollow==='function'&&follow)unfollow();
   if(!P0){view.anchor=null;$('#bHome').click();return;}
   if(FP.on)exitFPS();if(roofOn)$('#bRoof').click();if(mode!==P0[0])setMode(P0[0]);view.anchor=null;view.target.set(P0[1],0,P0[2]);view.zoomT=P0[3];view.azT=P0[4];view.el=P0[5];
 };
-window.__simc=function(m){SIMC.b1=1;SIMC.b2=1;SIMC.d1=0.9;SIMC.d2=0;SIMC.s=0;M2MAX=7;IND[0].agile=1.6;
-  if(m==='b1'){SIMC.b1=0.3;SIMC.b2=1.6;SIMC.d1=0;SIMC.d2=2.6;IND[0].agile=2.6;}                 // 1ª rápida, 2ª lenta: acumula entre as bipagens, separação parada
-  if(m==='both'){SIMC.b1=0.3;SIMC.b2=0.3;SIMC.d1=0;SIMC.s=7;M2MAX=36;IND[0].agile=2.8;}      // as duas rápidas: acumula na mesa de separação
-  window.__simMode=m;
+const SIMDEF={b1:1,b2:1,d1:0.9,d2:0,s:0,di:0,nSort:8,x1:0,x2:0,xi:0};Object.assign(SIMC,SIMDEF,{vol:'normal'});
+window.__simc=function(m){Object.assign(SIMC,SIMDEF);M2MAX=7;IND[0].agile=1.6;
+  if(m==='r1'){SIMC.b1=0.3;SIMC.b2=1.6;SIMC.d1=0;SIMC.d2=2.6;IND[0].agile=2.6;}                       // 1º rápido, 2º lento
+  if(m==='r12'){SIMC.b1=0.3;SIMC.b2=0.3;SIMC.d1=0;SIMC.s=7;M2MAX=36;IND[0].agile=2.8;}             // os dois rápidos: acumula na separação
+  if(m==='ind'){SIMC.di=2.6;IND[0].agile=1.0;}                                                     // indução lenta
+  if(m==='s1'){SIMC.d1=3.2;}                                                                       // 1º Sorting lento
+  if(m==='s2'){SIMC.d2=3.2;}                                                                       // 2º Sorting lento
+  if(m==='sep'){SIMC.b1=0.3;SIMC.b2=0.3;SIMC.d1=0;SIMC.nSort=3;SIMC.s=2;M2MAX=36;IND[0].agile=2.6;}  // sorting rápido, separação lenta (menos pessoas)
+  window.__simMode=m;window.__simSol=null;
 };
-window.__lxStep=dt=>stepTasks(dt);window.__simStat=()=>({ind:MIN.filter(s=>s.p).length,mid:MSQ.filter(s=>s.p).length,midMax:MSQ.length,sep:M2SLOTS.filter(s=>s.p).length,sepMax:M2SLOTS.length,who:actors.filter(a=>/bipagem|Indução/.test(a.role||'')).map(a=>a.name+': '+a.status),minr:MIN.map(s=>(s.p?1:0)+(s.res?'r':'')).join()});
+window.__sol=function(t){const m=window.__simMode;window.__simc(m);window.__simSol=t;
+  if(m==='ind'){if(t==='prod'){SIMC.di=0;IND[0].agile=2.6;}else SIMC.xi=1;}
+  if(m==='s1'){if(t==='prod'){SIMC.d1=0;SIMC.b1=0.6;}else SIMC.x1=1;}
+  if(m==='s2'||m==='r1'){if(t==='prod'){SIMC.d2=0;SIMC.b2=0.4;}else SIMC.x2=1;}
+  if(m==='sep'||m==='r12'){if(t==='prod'){SIMC.s=0;}else SIMC.nSort=11;}
+};
+window.__vol=v=>{SIMC.vol=v;};
+window.__lxStep=dt=>stepTasks(dt);window.__simStat=()=>({ind:MIN.filter(s=>s.p).length,mid:MSQ.filter(s=>s.p).length,midMax:MSQ.length,sep:M2SLOTS.filter(s=>s.p).length,sepMax:M2SLOTS.length,vol:SIMC.vol,nSort:Math.min(SIMC.nSort,11),who:actors.filter(a=>/Sorting|Indução/.test(a.role||'')).map(a=>a.name+': '+a.status),minr:MIN.map(s=>(s.p?1:0)+(s.res?'r':'')).join()});
 async function sorterLoop(w,idx){
   await wait(idx*0.9);
   while(true){
     if(w.breakReq){await takeBreak(w);continue;}
+    if(idx>=SIMC.nSort){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
     const cand=M2SLOTS.filter(s=>s.p&&!s.taken&&!(s.l===0&&M2SLOTS.some(q=>q.l===1&&q.x===s.x&&q.z===s.z&&(q.p||q.res))));
     let job=null;cand.sort((a,b)=>a.t-b.t);
     for(const s of cand){const r=s.p.userData.route;const gs=GAI.filter(g=>g.route===r&&!g.away&&g.n+g.inc<GCAP);if(gs.length){gs.sort((a,b)=>(a.n+a.inc)-(b.n+b.inc));job={s,g:gs[0]};break;}}
@@ -1814,21 +1843,21 @@ async function kaiqueLoop(){
   }
 }
 async function supXLoop(){                                          // gerente sentada na mesa, teclando no notebook e chamando os motoristas
-  const w=supX,SX=2.3;let t0=0;while(!w.glb&&t0<40){await wait(0.1);t0++;}
-  const seat=()=>{w.g.position.set(SX,FLOOR+(w.glb?w.sitH-w.hipH:0.5-1.07),0);w.g.rotation.y=-PI/2;w.pose='sit';w.typing=true;w.walkT=0;};
-  seat();await wait(0.3);
-  let hy=FLOOR+0.8,hx=SX-0.55,sy=FLOOR+0.5;
-  if(w.glb&&w.bones&&w.bones.RightHand){const v=new T.Vector3();w.bones.RightHand.getWorldPosition(v);hy=v.y-0.06;hx=v.x;if(w.bones.Hips){w.bones.Hips.getWorldPosition(v);sy=v.y-0.1;}}
-  const D=new T.Group();X.add(D);const top=hy,x1=hx-0.75,x2=hx+0.12,cx=(x1+x2)/2;
-  box(x2-x1,0.06,1.5,0xf1f4f9,cx,top-0.03,0,D);[[x1+0.06,-0.68],[x1+0.06,0.68],[x2-0.06,-0.68],[x2-0.06,0.68]].forEach(([x,z])=>box(0.06,top-FLOOR-0.06,0.06,0x8a97ad,x,FLOOR+(top-FLOOR-0.06)/2,z,D));
-  box(0.32,0.02,0.42,0x2b3446,hx-0.16,top+0.01,0.05,D);                                                    // notebook: teclado
-  const sc=box(0.02,0.28,0.42,0x2b3446,hx-0.33,top+0.15,0.05,D);sc.rotation.z=-0.22;
-  const sp=new T.Mesh(new T.PlaneGeometry(0.38,0.24),new T.MeshBasicMaterial({color:0x3b78c4,toneMapped:false}));sp.position.set(hx-0.315,top+0.155,0.05);sp.rotation.set(0,PI/2,-0.22);D.add(sp);
-  box(0.05,0.36,0.6,0x1f2735,x1+0.12,top+0.3,-0.45,D);box(0.1,0.14,0.08,0x2c3340,x1+0.12,top+0.07,-0.45,D);    // monitor com a lista de rotas
-  const ms=new T.Mesh(new T.PlaneGeometry(0.54,0.31),new T.MeshBasicMaterial({color:0x2a5a9a,toneMapped:false}));ms.position.set(x1+0.15,top+0.3,-0.45);ms.rotation.y=PI/2;D.add(ms);
-  box(0.5,0.07,0.5,0x2b3446,SX+0.02,sy-0.035,0,D);box(0.06,0.6,0.5,0x2b3446,SX+0.3,sy+0.3,0,D);cyl(0.04,0.04,sy-FLOOR-0.07,0x59616d,8,SX+0.02,FLOOR+(sy-FLOOR-0.07)/2,0,D);
-  box(0.5,0.04,0.06,0x59616d,SX+0.02,FLOOR+0.03,0,D);box(0.06,0.04,0.5,0x59616d,SX+0.02,FLOOR+0.03,0,D);
-  floorText('GERENTE DA EXPEDIÇÃO',cx+0.4,-1.25,2.2,'#7c9bd6',0,X);
+  const w=supX,SX=2.3;let t0=0;
+  const seat=()=>{w.g.position.set(SX,FLOOR+(w.glb?w.sitH-w.hipH:0.5-1.07),0);w.g.rotation.y=-PI/2;w.pose='sit';w.walkT=0;};
+  seat();while(!w.glb&&t0<300){await wait(0.1);t0++;seat();}                // espera o boneco 3D carregar para medir
+  seat();await wait(0.2);
+  let hipY=FLOOR+0.75;if(w.glb&&w.bones&&w.bones.Hips){const v=new T.Vector3();w.g.updateWorldMatrix(true,true);w.bones.Hips.getWorldPosition(v);hipY=v.y;}
+  const top=hipY+0.3,seatY=hipY-0.1,x2=SX-0.3,x1=x2-0.85,cx=(x1+x2)/2,D=new T.Group();X.add(D);w.deskY=top;
+  box(x2-x1,0.05,1.5,0xf1f4f9,cx,top-0.025,0,D);[[x1+0.05,-0.7],[x1+0.05,0.7],[x2-0.05,-0.7],[x2-0.05,0.7]].forEach(([x,z])=>box(0.05,top-FLOOR-0.05,0.05,0x8a97ad,x,FLOOR+(top-FLOOR-0.05)/2,z,D));
+  box(0.3,0.02,0.4,0x2b3446,x2-0.24,top+0.01,0.08,D);                                                   // notebook: teclado
+  const sc=box(0.02,0.27,0.4,0x2b3446,x2-0.4,top+0.14,0.08,D);sc.rotation.z=-0.25;
+  const sp=new T.Mesh(new T.PlaneGeometry(0.36,0.23),new T.MeshBasicMaterial({color:0x3b78c4,toneMapped:false}));sp.position.set(x2-0.385,top+0.145,0.08);sp.rotation.set(0,PI/2,-0.25);D.add(sp);
+  box(0.05,0.36,0.6,0x1f2735,x1+0.1,top+0.3,-0.4,D);box(0.1,0.14,0.08,0x2c3340,x1+0.1,top+0.07,-0.4,D);      // monitor com as rotas
+  const ms=new T.Mesh(new T.PlaneGeometry(0.54,0.31),new T.MeshBasicMaterial({color:0x2a5a9a,toneMapped:false}));ms.position.set(x1+0.13,top+0.3,-0.4);ms.rotation.y=PI/2;D.add(ms);
+  box(0.52,0.07,0.52,0x2b3446,SX+0.06,seatY-0.035,0,D);box(0.07,0.62,0.5,0x2b3446,SX+0.33,seatY+0.31,0,D);
+  cyl(0.04,0.04,seatY-FLOOR-0.07,0x59616d,8,SX+0.06,FLOOR+(seatY-FLOOR-0.07)/2,0,D);box(0.5,0.04,0.06,0x59616d,SX+0.06,FLOOR+0.03,0,D);box(0.06,0.04,0.5,0x59616d,SX+0.06,FLOOR+0.03,0,D);
+  floorText('GERENTE DA EXPEDIÇÃO',cx+0.5,-1.25,2.2,'#7c9bd6',0,X);
   while(true){
     seat();
     const r=routes.find(r=>r.car&&(r.car.state==='arriving'||r.car.state==='ready'));
@@ -2409,10 +2438,22 @@ window.__sim={GLB,cam,scene,renderer,sun,sim,actors,routes,GAI,GAIX,view,DESC,FE
     hd.onclick=()=>{const o=box.style.display==='none';box.style.display=o?'flex':'none';hd.textContent=title+(o?' ▾':' ▸');};
     items.forEach(([k,lab],i)=>{const b=document.createElement('button');b.textContent=lab;b.onclick=()=>{fn(k);if(title==='Simulação')[...box.children].forEach(q=>q.classList.toggle('on',q===b));};if(title==='Simulação'&&i===0)b.classList.add('on');box.appendChild(b);});
     sec.appendChild(hd);sec.appendChild(box);ctrl.appendChild(document.createElement('hr'));ctrl.appendChild(sec);};
-  mk('Apresentação',[['geral','Visão geral'],['descarga','Descarga da carreta'],['inducao','Indução'],['bipagens','Bipagens'],['separacao','Separação nas ruas'],['tratativas','Área de tratativas'],['expedicao','Expedição'],['gerente','Gerente da expedição']],k=>window.__present(k));
-  mk('Simulação',[['normal','Ritmo normal'],['b1','1ª bipagem mais rápida que a 2ª'],['both','As duas bipagens rápidas']],k=>{window.__simc(k);window.__present('bipagens');});
-  {const box=ctrl.querySelectorAll('.sec .items')[1],st=document.createElement('div');st.className='simst';box.appendChild(st);
-   setInterval(()=>{if(!window.__simStat)return;const s=window.__simStat();st.innerHTML='Na indução: <b>'+s.ind+'</b><br>Entre as bipagens: <b>'+s.mid+'</b> / '+s.midMax+'<br>Para separar: <b>'+s.sep+'</b> / '+s.sepMax;},500);}
+  mk('Apresentação',[['geral','Visão geral'],['descarga','Descarga da carreta'],['inducao','Indução'],['bipagens','Processamento'],['sort1','1º Sorting'],['sort2','2º Sorting'],['separacao','Separação nas ruas'],['tratativas','Área de tratativas'],['expedicao','Expedição'],['gerente','Gerente da expedição']],k=>window.__present(k));
+  const SCN=[['normal','Ritmo normal','bipagens'],['r1','1º Sorting mais rápido','bipagens'],['r12','1º e 2º Sorting rápidos','bipagens'],['ind','Indução lenta','inducao'],['s1','1º Sorting lento','sort1'],['s2','2º Sorting lento','sort2'],['sep','Separação lenta','bipagens']];
+  const SOL={ind:['Mais produtividade na indução','+1 pessoa na indução'],s1:['Mais produtividade no 1º Sorting','+1 pessoa no 1º Sorting'],s2:['Mais produtividade no 2º Sorting','+1 pessoa no 2º Sorting'],
+    r1:['Mais produtividade no 2º Sorting','+1 pessoa no 2º Sorting'],r12:['Mais produtividade na separação','Mais pessoas na separação'],sep:['Mais produtividade na separação','Mais pessoas na separação']};
+  let solBox=null;
+  mk('Simulação',SCN.map(s=>[s[0],s[1]]),k=>{window.__simc(k);window.__present(SCN.find(s=>s[0]===k)[2]);showSol(k);});
+  {const box=ctrl.querySelectorAll('.sec .items')[1];
+   const lab=t=>{const d=document.createElement('div');d.className='sublab';d.textContent=t;return d;};
+   solBox=document.createElement('div');solBox.className='solbox';box.appendChild(solBox);
+   window.showSol=k=>{solBox.innerHTML='';const s=SOL[k];if(!s){solBox.style.display='none';return;}solBox.style.display='flex';solBox.appendChild(lab('Solução'));
+     [['prod','1 · '+s[0]],['staff','2 · '+s[1]]].forEach(([t,txt])=>{const b=document.createElement('button');b.textContent=txt;b.onclick=()=>{window.__sol(t);[...solBox.querySelectorAll('button')].forEach(q=>q.classList.toggle('on',q===b));};solBox.appendChild(b);});};
+   showSol('normal');
+   box.appendChild(lab('Volumetria'));const vb=document.createElement('div');vb.className='volbox';box.appendChild(vb);
+   [['normal','Normal'],['alta','Alta'],['baixa','Baixa']].forEach(([v,t],i)=>{const b=document.createElement('button');b.textContent=t;if(!i)b.classList.add('on');b.onclick=()=>{window.__vol(v);[...vb.children].forEach(q=>q.classList.toggle('on',q===b));};vb.appendChild(b);});
+   const st=document.createElement('div');st.className='simst';box.appendChild(st);
+   setInterval(()=>{if(!window.__simStat)return;const s=window.__simStat();st.innerHTML='Na indução: <b>'+s.ind+'</b><br>Entre os sortings: <b>'+s.mid+'</b> / '+s.midMax+'<br>Para separar: <b>'+s.sep+'</b> / '+s.sepMax+'<br>Separadores: <b>'+s.nSort+'</b> · Volumetria: <b>'+s.vol+'</b>';},500);}
   ctrl.appendChild(document.createElement('hr'));
   const row=document.createElement('div');row.className='row3';['bHome','bPlay','bTags'].forEach(id=>{const e=document.getElementById(id);if(e)row.appendChild(e);});ctrl.appendChild(row);
   [...ctrl.querySelectorAll('hr')].forEach(hr=>{const n=hr.nextElementSibling;if(!n||n.tagName==='HR'||n.offsetParent===null&&n.tagName!=='DIV')hr.remove();});
