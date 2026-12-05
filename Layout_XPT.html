@@ -109,7 +109,7 @@ body.ctrlHidden .ctrl{transform:translateX(calc(100% + 30px));opacity:0;pointer-
   <div class="center">
   <div class="modes" id="modes">
     <button data-m="proc" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 7.5L12 12.5l8.7-5M12 22V12.5"/></svg>Processamento</button>
-    <span id="estr" style="display:flex;gap:2px;margin:0 2px;background:#e3e9f6;border-radius:9px;padding:2px"><button data-e="trilho" class="on" style="padding:6px 10px;font-size:12px">Trilho</button><button data-e="ganchos" style="padding:6px 10px;font-size:12px">Suporte</button><button data-d="1" style="padding:6px 10px;font-size:12px">Processamento duplo</button><button data-md="1" style="padding:6px 10px;font-size:12px">Mesa dupla</button><button data-g="1" style="padding:6px 10px;font-size:12px">Gaiolas de papelão</button></span>
+    <span id="estr" style="display:flex;gap:2px;margin:0 2px;background:#e3e9f6;border-radius:9px;padding:2px"><button data-pt="mesao" class="on" style="padding:6px 10px;font-size:12px">Mesão</button><button data-pt="esteira" style="padding:6px 10px;font-size:12px;margin-right:6px">Esteira</button><button data-e="trilho" class="on" style="padding:6px 10px;font-size:12px">Trilho</button><button data-e="ganchos" style="padding:6px 10px;font-size:12px">Suporte</button><button data-d="1" style="padding:6px 10px;font-size:12px">Processamento duplo</button><button data-md="1" style="padding:6px 10px;font-size:12px">Mesa dupla</button><button data-g="1" style="padding:6px 10px;font-size:12px">Gaiolas de papelão</button></span>
     <button data-m="exp"><svg class="i" viewBox="0 0 24 24"><path d="M3 13l2-5h11l3 5v4H3z"/><circle cx="7" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>Expedição</button>
   </div>
   <button id="bRoof" class="roofBtn" title="Mostrar / ocultar o teto do galpão (tecla T)"><svg class="i" viewBox="0 0 24 24"><path d="M2 10l10-6 10 6"/><path d="M4 10v10h16V10"/><path d="M2 10h20"/></svg><span>Teto</span></button>
@@ -1068,10 +1068,10 @@ function table(x1,x2,z1,z2,par){const cx=(x1+x2)/2,czz=(z1+z2)/2,w=x2-x1,d=z2-z1
   box(w,0.08,d,0xf3f6fb,cx,TBL_Y,czz,par);box(w+0.02,0.12,d+0.02,0x9fb3d6,cx,TBL_Y-0.08,czz,par);
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(0.08,0.86,0.08,0x7f8da8,cx+a*(w/2-0.1),FLOOR+0.43,czz+b*(d/2-0.1),par));}
 table(9.65,12.8,0.75,2.65,CORE);
-const BELT={x0:-4.5,x1:3.6,z:1.7,y:FLOOR+0.92,speed:1.5};
-table(1.8,9.65,0.75,2.65,CORE);                                     // mesão no lugar da esteira
+const BELT={x0:1.85,x1:9.6,z:1.7,y:FLOOR+0.92,speed:1.2,res:false};
+const MESG=new T.Group();CORE.add(MESG);table(1.8,9.65,0.75,2.65,MESG);   // mesão (some no modo esteira)
 const stripes=[],SCANNERS=[];
-floorText('MESÃO',6.1,3.25,1.8,'#8ea2c6',0,CORE);floorText('MESA 2',11.2,0.42,1.8,'#8ea2c6',0,CORE);
+const MESTX=floorText('MESÃO',6.1,3.25,1.8,'#8ea2c6',0,CORE);floorText('MESA 2',11.2,0.42,1.8,'#8ea2c6',0,CORE);
 floorText('INDUÇÃO',0.0,0.55,1.5,'#7c9bd6',0,CORE);
 const ramp=box(1.1,0.08,2.8,0x8a97ad,-16.4,FLOOR+0.22,2.2,P,{noCast:true});ramp.rotation.z=-Math.atan2(0.45,1.1);ramp.visible=false;
 const jackY=(x,z)=>(z<0.7||z>3.7)?FLOOR:x>-15.85?FLOOR:x<-16.95?0.6:FLOOR+(0.6-FLOOR)*(-15.85-x)/1.1;
@@ -1387,7 +1387,7 @@ async function feederLoop(){
     beltItems.push(it);
   }
 }
-function updateBelt(dt){return;
+function updateBelt(dt){if(!window.ESTEIRA)return;
   beltItems.sort((a,b)=>b.x-a.x);
   for(let i=0;i<beltItems.length;i++){
     const b=beltItems[i];if(b.drop)continue;
@@ -1449,6 +1449,13 @@ async function mesaoInd(w){const TB=w.tb||TBD();                                
     if(w.breakReq){await takeBreak(w);continue;}
     if(w.tb&&!window.MESA2){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}
     if(w.extra&&!SIMC[w.extra]&&!(window.DUPLO&&w.extra!=='xi')){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
+    if(window.ESTEIRA&&!w.tb){const fs=FEED.filter(f=>f.g&&f.g.userData.n>0&&!f.res),busy=BELT.res||beltItems.some(b=>b.x<BELT.x0+0.75)||beltItems.length>=11;
+      if(!fs.length||busy){w.pose='idle';w.status=!fs.length?'Aguardando gaylord / saca':'Esteira cheia';await faceTo(w,BELT.x0+0.3,BELT.z);await wait(0.25);continue;}
+      const f=fs[Math.floor(Math.random()*fs.length)];f.res=true;w.status=f.g.userData.kind==='sack'?'Retirando pacotes das sacas':'Retirando pacotes da gaylord';
+      await faceTo(w,f.x-OFF,f.z);w.pose='low';await wait(0.2);f.g.userData.n--;setUnit(f.g);f.res=false;const p=makePkg(rint(0,5));setCarry(w,p.material);
+      if(SIMC.di)await wait(SIMC.di);w.status='Induzindo na esteira';await faceTo(w,BELT.x0+0.3,BELT.z);
+      while(BELT.res||beltItems.some(b=>b.x<BELT.x0+0.75))await wait(0.05);BELT.res=true;
+      await mesaoPass(w,p,new T.Vector3(BELT.x0+0.3,BELT.y+0.17,BELT.z),0.25,0.08);p.rotation.y=0;beltItems.push({p,x:BELT.x0+0.3});BELT.res=false;w.pose='idle';await wait(0.02);continue;}
     const fs=FEED.filter(f=>f.g&&f.g.userData.n>0&&!f.res),sl=TB.MIN.find(s=>putOK(TB.MIN,s,SIMC.stackI));
     if(!fs.length||!sl){w.pose='idle';w.status=!sl?'Aguardando o 1º Sorting':'Aguardando gaylord / saca';await faceTo(w,2.35,w.tcz||1.7);await wait(0.35);continue;}
     const f=fs[Math.floor(Math.random()*fs.length)];f.res=true;sl.res=true;
@@ -1469,6 +1476,7 @@ async function mesaoBip1(w){const TB=w.tb||TBD();                               
   await wait(1.5);
   while(true){
     if(w.breakReq){await takeBreak(w);continue;}
+    if(window.ESTEIRA&&!w.tb){if(w.g.visible){w.g.visible=false;w.status='Esteira automática';}await wait(0.5);continue;}
     if(w.tb&&!window.MESA2){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}
     if(w.extra&&!SIMC[w.extra]&&!(window.DUPLO&&w.extra!=='xi')){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
     const s=TB.MIN.filter(s=>takeOK(TB.MIN,s)).sort((a,b)=>(b.l-a.l)||(b.x-a.x))[0],d=TB.MSQ.filter(q=>putOK(TB.MSQ,q,SIMC.stack1)).sort((a,b)=>(a.l-b.l)||(a.x-b.x))[0];
@@ -1483,6 +1491,7 @@ async function mesaoBip2(w){const TB=w.tb||TBD();                               
   await wait(2);
   while(true){
     if(w.breakReq){await takeBreak(w);continue;}
+    if(window.ESTEIRA&&!w.tb){if(w.g.visible){w.g.visible=false;w.status='Esteira automática';}await wait(0.5);continue;}
     if(w.tb&&!window.MESA2){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}
     if(w.extra&&!SIMC[w.extra]&&!(window.DUPLO&&w.extra!=='xi')){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
     const s=TB.MSQ.filter(q=>takeOK(TB.MSQ,q)).sort((a,b)=>(b.l-a.l)||(b.x-a.x))[0];
@@ -1560,6 +1569,29 @@ function mesaoLoops(){
   window.__mesa2=on=>{BINS.forEach(b=>{const dz=(on?-5.0:-1.35)-b.z;b.z+=dz;if(b.g)b.g.position.z=b.z;b.list.forEach(p=>p.position.z+=dz);});      // caixas de tratativa vão para trás da 2ª mesa
     if(!on)[TB2.MIN,TB2.MSQ,TB2.M2].forEach(L=>L.forEach(s=>{if(s.p&&!s.res){CORE.remove(s.p);s.p=null;}}));};
   if(window.MESA2)window.__mesa2(true);
+  const BELTG=new T.Group();BELTG.visible=!!window.ESTEIRA;CORE.add(BELTG);window.BELTG=BELTG;
+  {const cx=(BELT.x0+BELT.x1)/2,len=BELT.x1-BELT.x0;
+   box(len,0.5,1.2,0xe5ebf6,cx,FLOOR+0.6,BELT.z,BELTG);box(len,0.07,1.0,0x3a4660,cx,FLOOR+0.87,BELT.z,BELTG);
+   [-1,1].forEach(s=>box(len,0.2,0.08,0x9cabc7,cx,FLOOR+0.95,BELT.z+s*0.58,BELTG));
+   for(let x=BELT.x0+0.4;x<BELT.x1;x+=2)[-1,1].forEach(s=>box(0.12,0.4,0.12,0x7f8da8,x,FLOOR+0.2,BELT.z+s*0.45,BELTG));
+   for(let x=BELT.x0;x<BELT.x1;x+=0.9)stripes.push(box(0.1,0.02,0.9,0x56627f,x,FLOOR+0.915,BELT.z,BELTG,{noCast:true,noRecv:true}));
+   [4.6,7.6].forEach((x,i)=>{const g=new T.Group();g.position.set(x,FLOOR,BELT.z);BELTG.add(g);
+     box(0.15,1.95,0.15,0x2c3340,0,1.37,-0.7,g);box(0.26,0.34,0.05,0x2c3340,0,0.62,-0.635,g);box(0.13,0.13,0.84,0x2c3340,0,2.3,-0.28,g);
+     box(0.42,0.24,0.34,0x1f2735,0,2.1,0,g);box(0.3,0.04,0.2,0x3a4660,0,1.97,0,g);
+     const led=new T.Mesh(new T.SphereGeometry(0.05,8,6),new T.MeshBasicMaterial({color:0x149e55}));led.position.set(0.16,2.2,0.18);g.add(led);
+     const mat=new T.MeshBasicMaterial({color:0x22ff88,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false});
+     const beam=new T.Mesh(new T.ConeGeometry(0.48,1.0,4,1,true),mat);beam.position.y=1.45;beam.rotation.y=PI/4;g.add(beam);
+     SCANNERS.push({x,mat,led,flash:0,key:'s'+i});});
+   floorText('ESTEIRA',6.1,3.25,1.8,'#8ea2c6',0,BELTG);floorText('LEITURA 1',4.6,0.42,1.0,'#7c9bd6',0,BELTG);floorText('LEITURA 2',7.6,0.42,1.0,'#7c9bd6',0,BELTG);}
+  window.__esteira=on=>{window.ESTEIRA=on;BELTG.visible=on;MESG.visible=MESTX.visible=!on;
+    const tr=document.querySelector('#estr [data-e=trilho]'),tOn=!tr||tr.classList.contains('on');RAILG.visible=!on&&tOn;HOOKG.visible=!on&&!tOn;
+    if(on&&window.MESA2){window.MESA2=false;const b=document.querySelector('#estr [data-md]');if(b)b.classList.remove('on');window.__mesa2(false);}
+    const T1=TBD();[T1.MIN,T1.MSQ].forEach(L=>L.forEach(s=>{if(s.p&&!s.res){CORE.remove(s.p);s.p=null;}}));
+    if(!on)beltItems.filter(b=>!b.drop).forEach(b=>{CORE.remove(b.p);beltItems.splice(beltItems.indexOf(b),1);});
+    if(on&&window.__cam)__cam(-3.6,1.4,2.3,1.2,0.05);};
+  (async()=>{while(true){if(window.ESTEIRA){const T1=TBD();[T1.MIN,T1.MSQ].forEach(L=>L.forEach(s=>{if(s.p&&!s.res){CORE.remove(s.p);s.p=null;}}));}await wait(0.5);}})();
+  window.__beltDbg=()=>({belt:beltItems.length,m2:M2SLOTS.filter(q=>q.p).length,sc:SCANNERS.length});
+  if(window.ESTEIRA)window.__esteira(true);
 }
 async function tratLoop(w){
   giveGun(w);let t=TRAT[0];const face=t=>turnTo(w,t.s>0?-PI/2:PI/2);
@@ -2529,7 +2561,7 @@ if(OPS){document.body.classList.add('ops');document.querySelectorAll('#opMenu bu
 $('#opBtn').onclick=e=>{e.stopPropagation();if(OPS)$('#opWrap').classList.toggle('open');};
 document.addEventListener('click',()=>$('#opWrap').classList.remove('open'));
 document.querySelectorAll('#opMenu button').forEach(b=>b.onclick=()=>{$('#opWrap').classList.remove('open');if(!b.classList.contains('cur'))location.href=b.dataset.href;});
-$('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){window.PAPEL=!window.PAPEL;b.classList.toggle('on',window.PAPEL);window.__papel(window.PAPEL);return;}if(b.dataset.md){window.MESA2=!window.MESA2;b.classList.toggle('on',window.MESA2);if(window.__mesa2)window.__mesa2(window.MESA2);return;}if(b.dataset.d){window.DUPLO=!window.DUPLO;b.classList.toggle('on',window.DUPLO);if(window.BIN2G)BIN2G.visible=window.DUPLO;return;}if(b.dataset.e){if(window.RAILG){RAILG.visible=b.dataset.e==='trilho';HOOKG.visible=!RAILG.visible;}[...$('#estr').children].forEach(q=>{if(q.dataset.e)q.classList.toggle('on',q===b);});return;}setMode(b.dataset.m);});
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){window.PAPEL=!window.PAPEL;b.classList.toggle('on',window.PAPEL);window.__papel(window.PAPEL);return;}if(b.dataset.pt){[...$('#estr').children].forEach(q=>{if(q.dataset.pt)q.classList.toggle('on',q===b);});if(window.__esteira)window.__esteira(b.dataset.pt==='esteira');return;}if(b.dataset.md){window.MESA2=!window.MESA2;b.classList.toggle('on',window.MESA2);if(window.MESA2&&window.ESTEIRA)$('#estr [data-pt=mesao]').click();if(window.__mesa2)window.__mesa2(window.MESA2);return;}if(b.dataset.d){window.DUPLO=!window.DUPLO;b.classList.toggle('on',window.DUPLO);if(window.BIN2G)BIN2G.visible=window.DUPLO;return;}if(b.dataset.e){if(window.RAILG){RAILG.visible=b.dataset.e==='trilho'&&!window.ESTEIRA;HOOKG.visible=b.dataset.e!=='trilho'&&!window.ESTEIRA;}[...$('#estr').children].forEach(q=>{if(q.dataset.e)q.classList.toggle('on',q===b);});return;}setMode(b.dataset.m);});
 addEventListener('keydown',e=>{
   if(e.code==='Space'){e.preventDefault();togglePlay();}
   if(e.key==='1')setMode('proc');if(e.key==='2')setMode('exp');
