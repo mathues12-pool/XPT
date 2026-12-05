@@ -2901,7 +2901,7 @@ window.__sim={GLB,cam,scene,renderer,sun,sim,actors,routes,GAI,GAIX,view,DESC,FE
 <script>(function(){const ctrl=document.querySelector('.ctrl');if(!ctrl)return;ctrl.classList.add('pro');
   const q=s=>document.querySelector(s),mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
   const head=mk('div','pHead','<i></i><div><b>Painel de controle</b><small>Simulação operacional · Layout XPT</small></div>'),body=mk('div','pBody');
-  [...ctrl.children].forEach(c=>{if(!c.classList.contains('row3'))body.appendChild(c);});ctrl.insertBefore(body,ctrl.firstChild);ctrl.insertBefore(head,body);
+  [...ctrl.children].forEach(c=>{if(!c.classList.contains('row3'))body.appendChild(c);});ctrl.insertBefore(body,ctrl.firstChild);
   const modes=q('#modes'),tabs=mk('div','tabs');tabs.append(q('#modes [data-m=proc]'),q('#modes [data-m=exp]'));modes.insertBefore(tabs,modes.firstChild);
   const grp=(lab,cls,btns)=>{const g=mk('div','grp');g.append(mk('div','glab',lab));const w=mk('div',cls);btns.forEach(b=>{if(b){b.removeAttribute('style');w.appendChild(b);}});g.append(w);return g;};
   const es=q('#estr'),B=s=>es.querySelector(s);es.className='opt';
