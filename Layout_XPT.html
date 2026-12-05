@@ -97,6 +97,48 @@ body.ctrlHidden .ctrl{transform:translateX(calc(100% + 30px));opacity:0;pointer-
 .ctrl .items button{min-height:28px!important;font-size:12px!important;font-weight:500!important}
 .ctrl{max-height:calc(100vh - 120px);overflow:auto}
 .ctrl button.on,.ctrl .cm button.on,.ctrl .cm .modes button.on{background:#ee4d2d!important;color:#fff!important}
+body .ctrl.pro{width:276px;padding:0;gap:0;background:rgba(255,255,255,.97);border:1px solid #e4e9f2;border-radius:16px;box-shadow:0 18px 48px rgba(20,35,63,.16);top:92px;right:18px;max-height:calc(100vh - 108px);overflow:auto;scrollbar-width:thin;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+body .ctrl.pro hr{display:none}
+body .ctrl.pro .pHead{padding:14px 16px 11px;border-bottom:1px solid #eef1f6;display:flex;align-items:center;gap:10px}
+body .ctrl.pro .pHead i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18);flex:none}
+body .ctrl.pro .pHead b{display:block;font-size:13.5px;font-weight:700;color:#14233f;letter-spacing:-.01em}
+body .ctrl.pro .pHead small{display:block;font-size:11px;color:#7a879e;margin-top:1px}
+body .ctrl.pro .pBody{padding:12px 12px 6px;display:flex;flex-direction:column;gap:12px}
+body .ctrl.pro .cm{margin:0!important;gap:12px!important}
+body .ctrl.pro #modes{display:flex!important;flex-direction:column;gap:12px;padding:0;background:none}
+body .ctrl.pro .glab{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a96ab;margin:0 2px 6px}
+body .ctrl.pro #modes .tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#f1f4f9;border-radius:11px;padding:3px}
+body .ctrl.pro #modes .tabs button{min-height:36px!important;justify-content:center!important;gap:6px!important;padding:6px 8px!important;border-radius:8px!important;font-size:12.5px!important;font-weight:600!important;color:#55627a!important;background:none!important;box-shadow:none}
+body .ctrl.pro #modes .tabs button.on{background:#fff!important;color:#ee4d2d!important;box-shadow:0 1px 4px rgba(20,35,63,.14)}
+body .ctrl.pro #modes .opt{display:flex;flex-direction:column;gap:12px;padding:0!important;background:none!important;margin:0!important}
+body .ctrl.pro #modes .seg{display:grid;gap:3px;background:#f1f4f9;border-radius:10px;padding:3px}
+body .ctrl.pro #modes .seg.c2{grid-template-columns:1fr 1fr}body .ctrl.pro #modes .seg.c3{grid-template-columns:1fr 1fr 1fr}
+body .ctrl.pro #modes .seg button{min-height:31px!important;justify-content:center!important;padding:5px 6px!important;border-radius:7px!important;font-size:12px!important;font-weight:600!important;color:#55627a!important;background:none!important;white-space:nowrap}
+body .ctrl.pro #modes .seg button:hover{color:#14233f!important;background:rgba(255,255,255,.65)!important}
+body .ctrl.pro #modes .seg button.on{background:#fff!important;color:#ee4d2d!important;box-shadow:0 1px 4px rgba(20,35,63,.14)}
+body .ctrl.pro #modes .tgl{display:flex;flex-direction:column;gap:1px}
+body .ctrl.pro #modes .tgl button{min-height:34px!important;justify-content:space-between!important;padding:5px 4px 5px 6px!important;border-radius:8px!important;font-size:12.5px!important;font-weight:500!important;color:#33415c!important;background:none!important}
+body .ctrl.pro #modes .tgl button:hover{background:#f5f7fb!important}
+body .ctrl.pro #modes .tgl button::after{content:'';flex:none;width:32px;height:18px;border-radius:99px;background:#d5dbe6 radial-gradient(circle at 9px 50%,#fff 6.5px,transparent 7.2px);transition:background .2s}
+body .ctrl.pro #modes .tgl button.on{color:#14233f!important;font-weight:600!important}
+body .ctrl.pro #modes .tgl button.on::after{background:#ee4d2d radial-gradient(circle at 23px 50%,#fff 6.5px,transparent 7.2px)}
+body .ctrl.pro .vis{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+body .ctrl.pro .vis .roofBtn{justify-content:center!important;min-height:36px!important;border:1px solid #e4e9f2!important;background:#fff!important;color:#33415c!important;border-radius:10px!important;font-size:12px!important;font-weight:600!important;padding:6px!important}
+body .ctrl.pro .vis .roofBtn:hover{border-color:#cfd7e4!important;background:#f8fafc!important}
+body .ctrl.pro .vis .roofBtn.on{background:#fff4f0!important;border-color:#ee4d2d!important;color:#ee4d2d!important}
+body .ctrl.pro .vis .roofBtn.on svg{stroke:#ee4d2d}
+body .ctrl.pro .sec{border-top:1px solid #eef1f6;margin:0 -12px!important;padding:0 12px!important;gap:0!important}
+body .ctrl.pro .sec .hd{width:100%!important;justify-content:space-between!important;min-height:42px!important;padding:8px 4px!important;font-size:12.5px!important;font-weight:700!important;color:#14233f!important;background:none!important;border-radius:0!important}
+body .ctrl.pro .sec .items{padding:0 0 10px!important;gap:2px!important}
+body .ctrl.pro .sec .items button{min-height:31px!important;padding:5px 10px!important;border-radius:8px!important;font-size:12px!important;font-weight:500!important;color:#33415c!important;background:none!important}
+body .ctrl.pro .sec .items button:hover{background:#f5f7fb!important}
+body .ctrl.pro .sec .items button.on{background:#fff4f0!important;color:#ee4d2d!important;font-weight:600!important}
+body .ctrl.pro .solbox{background:#fff8f5!important;border-left:3px solid #ee4d2d!important}
+body .ctrl.pro .row3{border-top:1px solid #eef1f6;padding:10px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;bottom:0;background:#fff;border-radius:0 0 16px 16px}
+body .ctrl.pro .row3 button{width:auto!important;height:36px!important;border:1px solid #e4e9f2!important;border-radius:10px!important;background:#fff!important;color:#33415c!important;font-size:14px!important}
+body .ctrl.pro .row3 button:hover{background:#f8fafc!important}
+body .ctrl.pro .row3 button.on{background:#fff4f0!important;border-color:#ee4d2d!important;color:#ee4d2d!important}
+body .ctrlTog{top:24px!important}
 </style></head>
 <body>
 <canvas id="c"></canvas>
@@ -109,8 +151,9 @@ body.ctrlHidden .ctrl{transform:translateX(calc(100% + 30px));opacity:0;pointer-
   <div class="center">
   <div class="modes" id="modes">
     <button data-m="proc" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 7.5L12 12.5l8.7-5M12 22V12.5"/></svg>Processamento</button>
-    <span id="estr" style="display:flex;gap:2px;margin:0 2px;background:#e3e9f6;border-radius:9px;padding:2px"><button data-pt="mesao" class="on" style="padding:6px 10px;font-size:12px">Mesão</button><button data-pt="esteira" style="padding:6px 10px;font-size:12px;margin-right:6px">Esteira</button><button data-e="trilho" class="on" style="padding:6px 10px;font-size:12px">Trilho</button><button data-e="ganchos" style="padding:6px 10px;font-size:12px">Suporte</button><button data-d="1" style="padding:6px 10px;font-size:12px">Processamento duplo</button><button data-md="1" style="padding:6px 10px;font-size:12px">Mesa dupla</button><button data-ms="1" style="padding:6px 10px;font-size:12px">Mesa separada</button><button data-g="1" style="padding:6px 10px;font-size:12px">Gaiolas de papelão</button></span>
+    <span id="estr" style="display:flex;gap:2px;margin:0 2px;background:#e3e9f6;border-radius:9px;padding:2px"><button data-pt="mesao" class="on" style="padding:6px 10px;font-size:12px">Mesão</button><button data-pt="esteira" style="padding:6px 10px;font-size:12px;margin-right:6px">Esteira</button><button data-e="trilho" class="on" style="padding:6px 10px;font-size:12px">Trilho</button><button data-e="ganchos" style="padding:6px 10px;font-size:12px">Suporte</button><button data-e="mesa" style="padding:6px 10px;font-size:12px">Na mesa</button><button data-d="1" style="padding:6px 10px;font-size:12px">Processamento duplo</button><button data-md="1" style="padding:6px 10px;font-size:12px">Mesa dupla</button><button data-ms="1" style="padding:6px 10px;font-size:12px">Mesa separada</button><button data-t3="1" style="padding:6px 10px;font-size:12px">Processamento triplo</button><button data-g="1" style="padding:6px 10px;font-size:12px">Gaiolas de papelão</button></span>
     <button data-m="exp"><svg class="i" viewBox="0 0 24 24"><path d="M3 13l2-5h11l3 5v4H3z"/><circle cx="7" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>Expedição</button>
+    <span id="exst" style="display:none"><button data-xc="mesa" class="on">Na mesa</button><button data-xc="suporte">Suporte</button><button data-xc="trilho">Trilho</button></span>
   </div>
   <button id="bRoof" class="roofBtn" title="Mostrar / ocultar o teto do galpão (tecla T)"><svg class="i" viewBox="0 0 24 24"><path d="M2 10l10-6 10 6"/><path d="M4 10v10h16V10"/><path d="M2 10h20"/></svg><span>Teto</span></button>
   <button id="bFps" class="roofBtn" title="Andar pelo galpão em 1ª pessoa (tecla F)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><path d="M12 8.5v6M12 9.5l-4 3M12 9.5l4 3M12 14.5l-3 6M12 14.5l3 6"/></svg><span>1ª pessoa</span></button>
@@ -581,7 +624,7 @@ const GLBL=new T.Group();CORE.add(GLBL);                                // etiqu
 GAI.forEach(g=>{const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle=['#ee4d2d','#2563eb','#16a34a','#f59e0b','#9333ea','#0891b2'][g.route];x.fillRect(0,0,128,64);
   x.fillStyle='#fff';x.font='bold 40px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(g.lbl,64,39);
   const t=new T.CanvasTexture(c);t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(0.25,0.125),new T.MeshBasicMaterial({map:t,toneMapped:false}));GLBL.add(m);g.lm=m;});
-window.gaiLbls=function(){const pa=!!window.PAPEL;GAI.forEach(g=>{const m=g.lm,c=Math.cos(g.ry0),s=Math.sin(g.ry0),at=(lx,lz)=>[g.x+lx*c+lz*s,g.z-lx*s+lz*c];let lx,lz,nx,nz,y;
+window.gaiLbls=function(){const pa=!!window.PAPEL;GLBL.visible=pa;GAI.forEach(g=>{const m=g.lm,c=Math.cos(g.ry0),s=Math.sin(g.ry0),at=(lx,lz)=>[g.x+lx*c+lz*s,g.z-lx*s+lz*c];let lx,lz,nx,nz,y;
   if(pa){lx=g.side*0.537;lz=0.395;nx=g.side;nz=0;y=FLOOR+1.45;}   // na aba da frente, em cima
   else{lx=g.side*0.565;lz=0.3;nx=g.side;nz=0;y=FLOOR+1.4;}
   const p=at(lx,lz),wx=nx*c+nz*s,wz=-nx*s+nz*c;m.position.set(p[0],y,p[1]);m.rotation.set(0,Math.atan2(wx,wz),0);});};
@@ -1448,7 +1491,8 @@ async function mesaoInd(w){const TB={get MIN(){return (w.tb||TBD()).MIN},get MSQ
   while(true){
     if(w.breakReq){await takeBreak(w);continue;}
     if(w.tb&&!window.MESA2){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}
-    if(w.extra&&!SIMC[w.extra]&&!(window.DUPLO&&w.extra!=='xi')){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
+    if(w.tri&&!(window.MSEP&&window.TRIPLO)){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}
+    if(w.extra&&!SIMC[w.extra]&&!((window.DUPLO||window.MSEP&&window.TRIPLO)&&w.extra!=='xi')){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
     if(window.ESTEIRA&&!w.tb){const fs=FEED.filter(f=>f.g&&f.g.userData.n>0&&!f.res),busy=BELT.res||beltItems.some(b=>b.x<BELT.x0+0.75)||beltItems.length>=11;
       if(!fs.length||busy){w.pose='idle';w.status=!fs.length?'Aguardando gaylord / saca':'Esteira cheia';await faceTo(w,BELT.x0+0.3,BELT.z);await wait(0.25);continue;}
       const f=fs[Math.floor(Math.random()*fs.length)];f.res=true;w.status=f.g.userData.kind==='sack'?'Retirando pacotes das sacas':'Retirando pacotes da gaylord';
@@ -1478,7 +1522,8 @@ async function mesaoBip1(w){const TB={get MIN(){return (w.tb||TBD()).MIN},get MS
     if(w.breakReq){await takeBreak(w);continue;}
     if(window.ESTEIRA&&!w.tb){if(w.g.visible){w.g.visible=false;w.status='Esteira automática';}await wait(0.5);continue;}
     if(w.tb&&!window.MESA2){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}
-    if(w.extra&&!SIMC[w.extra]&&!(window.DUPLO&&w.extra!=='xi')){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
+    if(w.tri&&!(window.MSEP&&window.TRIPLO)){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}
+    if(w.extra&&!SIMC[w.extra]&&!((window.DUPLO||window.MSEP&&window.TRIPLO)&&w.extra!=='xi')){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
     const s=TB.MIN.filter(s=>takeOK(TB.MIN,s)).sort((a,b)=>(b.l-a.l)||(b.x-a.x))[0],d=TB.MSQ.filter(q=>putOK(TB.MSQ,q,SIMC.stack1)).sort((a,b)=>(a.l-b.l)||(a.x-b.x))[0];
     if(!s||!d){w.pose='idle';w.status=!d?'Mesa entre os sortings cheia':'Aguardando pacote';await wait(0.25);continue;}
     s.res=true;d.res=true;const k=SIMC.b1;w.status='Pegando o pacote';await faceTo(w,s.x,s.z);w.pose='reach';await wait(0.25*k);
@@ -1493,7 +1538,8 @@ async function mesaoBip2(w){const TB={get MIN(){return (w.tb||TBD()).MIN},get MS
     if(w.breakReq){await takeBreak(w);continue;}
     if(window.ESTEIRA&&!w.tb){if(w.g.visible){w.g.visible=false;w.status='Esteira automática';}await wait(0.5);continue;}
     if(w.tb&&!window.MESA2){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}
-    if(w.extra&&!SIMC[w.extra]&&!(window.DUPLO&&w.extra!=='xi')){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
+    if(w.tri&&!(window.MSEP&&window.TRIPLO)){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}
+    if(w.extra&&!SIMC[w.extra]&&!((window.DUPLO||window.MSEP&&window.TRIPLO)&&w.extra!=='xi')){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
     const s=TB.MSQ.filter(q=>takeOK(TB.MSQ,q)).sort((a,b)=>(b.l-a.l)||(b.x-a.x))[0];
     const busy=TB.M2.filter(q=>q.p||q.res).length,fr=busy>=M2MAX?[]:TB.M2.filter(q=>!q.p&&!q.res&&(q.l===0||TB.M2.some(r=>r.l===0&&r.x===q.x&&r.z===q.z&&r.p)));
     if(!s||!fr.length){w.pose='idle';w.status=s?'Mesa de acumulados cheia':'Aguardando pacote';await wait(0.25);continue;}
@@ -1588,7 +1634,7 @@ function mesaoLoops(){
     if(on&&window.MESA2){window.MESA2=false;const b=document.querySelector('#estr [data-md]');if(b)b.classList.remove('on');window.__mesa2(false);}
     const T1=TBD();[T1.MIN,T1.MSQ].forEach(L=>L.forEach(s=>{if(s.p&&!s.res){CORE.remove(s.p);s.p=null;}}));
     if(!on)beltItems.filter(b=>!b.drop).forEach(b=>{CORE.remove(b.p);beltItems.splice(beltItems.indexOf(b),1);});
-    if(on&&window.__cam)__cam(-3.6,1.4,2.3,1.2,0.05);};
+    if(window.__procVis)__procVis();if(on&&window.__cam)__cam(-3.6,1.4,2.3,1.2,0.05);};
   (async()=>{while(true){if(window.ESTEIRA){const T1=TBD();[T1.MIN,T1.MSQ].forEach(L=>L.forEach(s=>{if(s.p&&!s.res){CORE.remove(s.p);s.p=null;}}));}await wait(0.5);}})();
   window.__beltDbg=()=>({belt:beltItems.length,m2:M2SLOTS.filter(q=>q.p).length,sc:SCANNERS.length});
   if(window.ESTEIRA)window.__esteira(true);
@@ -1599,38 +1645,55 @@ function mesaoLoops(){
   const sl=(xs,zs)=>[0,1].flatMap(l=>xs.flatMap(x=>zs.map(z=>({x,z,l,p:null,res:false,t:0}))));
   const TB3={MIN:sl([2.8,3.2],[0.4,1.1,1.8,2.5,3.2]),MSQ:sl([5.4,5.8],[0.4,1.1,1.8,2.5,3.2]),M2:sl([8.25,8.6,8.95],[0.1,0.7,1.3,1.9,2.5,3.1,3.7])};
   TB3.M2.forEach(s=>s.sep=true);window.TB3=TB3;
-  const KX={sB:4.1,sX1:4.1,sC:7.1,sX2:7.1};
-  const scr=(x,y,z,k,par)=>{box(0.05,0.37,0.58,0x1f2735,x,y,z,par);window.SCRT=k;const s=new T.Mesh(new T.PlaneGeometry(0.52,0.31),scrMat(KX[k]));window.SCRT='';s.position.set(x+0.028,y,z);s.rotation.y=PI/2;par.add(s);};
-  const SEPR=new T.Group(),SEPH=new T.Group();SEPG.add(SEPR,SEPH);const extraVis=[];
+  const KX={sB:4.1,sX1:4.1,sY1:4.1,sC:7.1,sX2:7.1,sY2:7.1};
+  const scrP=(k,xk)=>{window.SCRT=k;const m=scrMat(xk);window.SCRT='';return m;};
+  const scrX=(x,y,z,mat,par)=>{box(0.05,0.37,0.58,0x1f2735,x,y,z,par);const s=new T.Mesh(new T.PlaneGeometry(0.52,0.31),mat);s.position.set(x+0.028,y,z);s.rotation.y=PI/2;par.add(s);};
+  const deskMon=(x,z,wx,wz,mat,par)=>{const g=new T.Group();g.position.set(x,TBL_Y+0.04,z);g.rotation.y=Math.atan2(wx-x,wz-z);par.add(g);   // computador em cima da mesa
+    box(0.24,0.02,0.18,0x2c3340,0,0.01,-0.05,g);box(0.04,0.3,0.04,0x2c3340,0,0.17,-0.06,g);box(0.58,0.37,0.04,0x1f2735,0,0.45,-0.04,g);
+    const s=new T.Mesh(new T.PlaneGeometry(0.52,0.31),mat);s.position.set(0,0.45,-0.018);g.add(s);box(0.42,0.015,0.14,0x2b3446,0,0.01,0.2,g);return g;};
+  const Y1=pw2('Y1','1º Sorting',{vest:0x4e93e6,skin:SKIN[1]},4.1,3.4,-PI/2),Y2=pw2('Y2','2º Sorting',{vest:0x4e93e6,skin:SKIN[3],female:true},7.1,3.4,-PI/2);
+  [[Y1,'sY1'],[Y2,'sY2']].forEach(([w,k])=>{w.tri=true;w.sx=-0.85;w.scrk=k;giveGun(w);w.g.visible=false;});mesaoBip1(Y1);mesaoBip2(Y2);
+  const SEPR=new T.Group();SEPG.add(SEPR);const SLOTS=[];
   const mt=M(0xa7b0bb,{metalness:0.6,roughness:0.45}),yR=FLOOR+2.6,b0=TBL_Y+0.04,dk=0x2c3340;
-  [[2.6,'sB','sX1','x1'],[5.6,'sC','sX2','x2']].forEach(([x,k1,k2,ex])=>{             // trilho em cada mesa (menos na 3ª, que é só de separação)
+  [[2.6,['sB','sX1','sY1'],'x1'],[5.6,['sC','sX2','sY2'],'x2']].forEach(([x,ks,ex])=>{             // trilho em cada mesa (menos na 3ª, que é só de separação)
     const za=SZ0+0.2,zb=SZ1-0.2;
     [za,zb].forEach(z=>{box(0.26,0.03,0.26,0x6b7280,x,b0+0.015,z,SEPR);box(0.1,yR-b0,0.1,mt,x,b0+(yR-b0)/2,z,SEPR);});
     [-0.04,0.04].forEach(d=>box(0.02,0.09,zb-za+0.1,mt,x+d,yR,(za+zb)/2,SEPR));
     for(let z=za+0.15;z<zb;z+=0.35)box(0.1,0.02,0.04,mt,x,yR-0.035,z,SEPR,{noCast:true});
-    [[0.9,k1,false],[2.9,k2,true]].forEach(([z,k,isX])=>{
-      const r=new T.Group(),hh=new T.Group();SEPR.add(r);SEPH.add(hh);
-      box(0.04,0.6,0.04,dk,x,yR-0.32,z,r);box(0.1,0.05,0.1,dk,x,yR-0.62,z,r);scr(x,yR-0.82,z,k,r);
+    ks.forEach((k,i)=>{const g=new T.Group();SEPG.add(g);const r=new T.Group(),hh=new T.Group(),tm=new T.Group();g.add(r,hh,tm);const mat=scrP(k,KX[k]);
+      box(0.04,0.6,0.04,dk,x,yR-0.32,0,r);box(0.1,0.05,0.1,dk,x,yR-0.62,0,r);scrX(x,yR-0.82,0,mat,r);
       const e=x+0.8,top=TBL_Y+1.3;                                                      // suporte preso na borda da mesa
-      box(0.1,0.1,0.05,dk,e,TBL_Y-0.02,z+0.33,hh);box(0.03,top-TBL_Y+0.1,0.03,dk,e+0.03,TBL_Y+(top-TBL_Y)/2-0.05,z+0.33,hh);
-      box(0.025,0.025,0.33,dk,e+0.03,top,z+0.17,hh);box(0.02,0.14,0.02,dk,e+0.03,top-0.07,z,hh);box(0.22,0.025,0.025,dk,e-0.08,top-0.15,z,hh);
-      scr(e-0.2,top-0.32,z,k,hh);
-      if(isX)extraVis.push([r,hh,ex]);});
+      box(0.1,0.1,0.05,dk,e,TBL_Y-0.02,0.33,hh);box(0.03,top-TBL_Y+0.1,0.03,dk,e+0.03,TBL_Y+(top-TBL_Y)/2-0.05,0.33,hh);
+      box(0.025,0.025,0.33,dk,e+0.03,top,0.17,hh);box(0.02,0.14,0.02,dk,e+0.03,top-0.07,0,hh);box(0.22,0.025,0.025,dk,e-0.08,top-0.15,0,hh);
+      scrX(e-0.2,top-0.32,0,mat,hh);
+      deskMon(x+0.55,-0.4,x+1.5,0,mat,tm);
+      SLOTS.push({g,r,hh,tm,i,ex});});
   });
-  const POS=new Map([[IND[0],[1.05,1.7,PI/2,0]],[XI,[1.05,0.5,PI/2,0]],[B,[4.1,0.9,-PI/2,-0.85]],[X1,[4.1,2.9,-PI/2,-0.85]],[C,[7.1,0.9,-PI/2,-0.85]],[X2,[7.1,2.9,-PI/2,-0.85]]]);
-  const ORG=new Map([...POS.keys()].map(w=>[w,[w.home[0],w.home[1],w.g.rotation.y]]));
-  const SK=new Map([[B,'sB'],[X1,'sX1'],[C,'sC'],[X2,'sX2']]);
-  const exV=()=>extraVis.forEach(([r,hh,k])=>r.visible=hh.visible=!!(window.DUPLO||SIMC[k]));
-  window.__procVis=()=>{const tr=document.querySelector('#estr [data-e=trilho]'),tOn=!tr||tr.classList.contains('on'),E=!!window.ESTEIRA,S=!!window.MSEP;
-    RAILG.visible=tOn&&!E&&!S;HOOKG.visible=!tOn&&!E&&!S;SEPG.visible=S;SEPR.visible=tOn;SEPH.visible=!tOn;MESG.visible=MESTX.visible=!E&&!S;M2G.visible=!S;BELTG.visible=E;exV();};
+  // computador em cima do mesão / mesa 2 (opção "Na mesa")
+  const TABC=new T.Group(),TABC2=new T.Group();TABC.visible=false;CORE.add(TABC);TABC.add(TABC2);const TCX=[];
+  [[4.6,0.15,'','',TABC,1.7],[7.6,0.15,'','',TABC,1.7],[5.4,3.3,'x1','',TABC,1.7],[8.4,3.3,'x2','',TABC,1.7],
+   [4.6,-3.75,'','b',TABC2,-2.2],[7.6,-3.75,'','b',TABC2,-2.2],[5.4,-0.6,'x1','b',TABC2,-2.2],[8.4,-0.6,'x2','b',TABC2,-2.2]].forEach(([wx,wz,ex,pf,par,tc])=>{
+    const n=wz<tc?1:-1,g=deskMon(wx+n*0.5,tc-n*0.6,wx,wz,scrP(pf,wx),par);if(ex)TCX.push([g,ex]);});
+  const ORG=new Map([IND[0],XI,B,X1,C,X2].map(w=>[w,[w.home[0],w.home[1],w.g.rotation.y]]));
+  const setW=(w,x,z,ry,sx,k)=>{w.home=[x,z];w.g.position.x=x;w.g.position.z=z;w.g.rotation.y=ry;w.sx=sx;w.scrk=k;};
+  const SW=[[B,X1,Y1],[C,X2,Y2]];
+  window.__sepPlace=()=>{const on=!!window.MSEP,zs=window.TRIPLO?[0.4,1.9,3.4]:[0.9,2.9,3.4];
+    if(!on)ORG.forEach((o,w)=>setW(w,o[0],o[1],o[2],0,''));
+    else{setW(IND[0],1.05,1.7,PI/2,0,'');setW(XI,1.05,0.5,PI/2,0,'');SW.forEach((L,j)=>L.forEach((w,i)=>setW(w,j?7.1:4.1,zs[i],-PI/2,-0.85,(j?['sC','sX2','sY2']:['sB','sX1','sY1'])[i])));}
+    SLOTS.forEach(s=>s.g.position.z=zs[s.i]);};
+  const actS=s=>s.i===0||(s.i===1?!!(window.DUPLO||SIMC[s.ex]||window.TRIPLO):!!window.TRIPLO);
+  window.__procVis=()=>{const eb=document.querySelector('#estr [data-e].on'),em=eb?eb.dataset.e:'trilho',tOn=em==='trilho',hOn=em==='ganchos',mOn=em==='mesa',E=!!window.ESTEIRA,S=!!window.MSEP;
+    RAILG.visible=tOn&&!E&&!S;HOOKG.visible=hOn&&!E&&!S;TABC.visible=mOn&&!E&&!S;TABC2.visible=!!window.MESA2;SEPG.visible=S;SEPR.visible=tOn;
+    SLOTS.forEach(s=>{const a=actS(s);s.r.visible=tOn&&a;s.hh.visible=hOn&&a;s.tm.visible=mOn&&a;});
+    TCX.forEach(([g,k])=>g.visible=!!(window.DUPLO||SIMC[k]));
+    MESG.visible=MESTX.visible=!E&&!S;M2G.visible=!S;BELTG.visible=E;};
   window.__msep=on=>{
     if(on){if(window.ESTEIRA){window.__esteira(false);[...document.querySelectorAll('#estr [data-pt]')].forEach(q=>q.classList.toggle('on',q.dataset.pt==='mesao'));}
       if(window.MESA2){window.MESA2=false;const b=document.querySelector('#estr [data-md]');if(b)b.classList.remove('on');window.__mesa2(false);}}
-    window.MSEP=on;
+    window.MSEP=on;if(!on)window.TRIPLO=false;
     const clr=L=>L.forEach(s=>{if(s.p&&!s.res&&!s.taken){CORE.remove(s.p);s.p=null;}});[MIN,MSQ,M2SLOTS,TB3.MIN,TB3.MSQ,TB3.M2].forEach(clr);
-    POS.forEach((p,w)=>{const o=on?p:ORG.get(w);w.home=[o[0],o[1]];w.g.position.x=o[0];w.g.position.z=o[1];w.g.rotation.y=o[2];w.sx=on?p[3]:0;w.scrk=on?(SK.get(w)||''):'';});
-    window.__procVis();if(on&&window.__cam)__cam(-3.6,1.9,2.3,1.05,0.05);};
-  (async()=>{while(true){if(window.MSEP)exV();await wait(0.3);}})();
+    window.__sepPlace();window.__procVis();if(on&&window.__cam)__cam(-3.6,1.9,2.3,1.05,0.05);};
+  (async()=>{while(true){window.__procVis();await wait(0.3);}})();
   if(window.MSEP)window.__msep(true);
   (async()=>{while(true){await wait(1);                                         // limpeza: mesa fora de uso não guarda pacote; pacote solto parado some
     const S=!!window.MSEP,E=!!window.ESTEIRA,M2=!!window.MESA2;
@@ -1921,6 +1984,17 @@ const routes=[];
   floorText('MESA DE EXPEDIÇÃO '+(h<0?'A':'B'),MESAX+1.25,zc,4.6,'#8ea2c6',PI/2,X);
   frame(MESAX+0.3,zc,3.4,len+0.9,0xffc83d,X);
 });
+(function(){const XR=new T.Group(),XH=new T.Group();XR.visible=XH.visible=false;X.add(XR,XH);const dk=0x2c3340,mt=M(0xa7b0bb,{metalness:0.6,roughness:0.45}),yR=FLOOR+2.6,ty=FLOOR+0.94;
+  [-1,1].forEach(h=>{const zc=h*6.1,len=8.2,za=zc-len/2+0.3,zb=zc+len/2-0.3,x=MESAX;
+    [za,zb].forEach(z=>{box(0.26,0.03,0.26,0x6b7280,x,ty+0.015,z,XR);box(0.1,yR-ty,0.1,mt,x,ty+(yR-ty)/2,z,XR);});
+    [-0.04,0.04].forEach(d=>box(0.02,0.09,zb-za+0.1,mt,x+d,yR,(za+zb)/2,XR));
+    for(let z=za+0.15;z<zb;z+=0.35)box(0.1,0.02,0.04,mt,x,yR-0.035,z,XR,{noCast:true});});
+  routes.forEach(r=>{const mat=r.nb.mat,z=r.z,x=MESAX;
+    const scr=(x,y,z,par)=>{box(0.05,0.37,0.58,0x1f2735,x,y,z,par);const s=new T.Mesh(new T.PlaneGeometry(0.52,0.31),mat);s.position.set(x+0.028,y,z);s.rotation.y=PI/2;par.add(s);};
+    box(0.04,0.6,0.04,dk,x,yR-0.32,z,XR);box(0.1,0.05,0.1,dk,x,yR-0.62,z,XR);scr(x,yR-0.82,z,XR);
+    const e=x+0.7,top=ty+1.25;box(0.1,0.1,0.05,dk,e,ty-0.04,z+0.33,XH);box(0.03,top-ty+0.1,0.03,dk,e+0.03,ty+(top-ty)/2-0.05,z+0.33,XH);
+    box(0.025,0.025,0.33,dk,e+0.03,top,z+0.17,XH);box(0.02,0.14,0.02,dk,e+0.03,top-0.07,z,XH);box(0.22,0.025,0.025,dk,e-0.08,top-0.15,z,XH);scr(e-0.2,top-0.32,z,XH);});
+  window.__expPC=k=>{XR.visible=k==='trilho';XH.visible=k==='suporte';routes.forEach(r=>r.nb.g.visible=k==='mesa');};})();
 const secPos=(r,i)=>new T.Vector3(MESAX,FLOOR+0.94+0.17,r.z+SECOFF[i]);
 // expedição: a mesma esteira do processamento, encostada na parede (desligada, só visual: sem pacotes nem leitura)
 const EXPBELT={x0:-1.3,x1:6.2,z:10.15};
@@ -2601,7 +2675,7 @@ $('#bTags').onclick=()=>{tagsOn=!tagsOn;$('#bTags').classList.toggle('on',tagsOn
 $('#bRoof').onclick=()=>{roofOn=!roofOn;roofGrp.visible=roofOn;$('#bRoof').classList.toggle('on',roofOn);if(roofOn)unfollow();};
 function setMode(m){
   mode=m;grpProc.visible=m==='proc';grpExp.visible=m==='exp';
-  [...$('#modes').children].forEach(b=>{if(b.dataset.m)b.classList.toggle('on',b.dataset.m===m);});{const es=$('#estr');if(es)es.style.display=m==='proc'?'flex':'none';}
+  document.querySelectorAll('#modes [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));{const es=$('#estr');if(es)es.style.display=m==='proc'?'flex':'none';}
   if(follow&&(follow.type==='car'||follow.type==='truck'||(follow.mode&&follow.mode!=='all'&&follow.mode!==m)))unfollow();
   fpOnMode(m);
 }
@@ -2610,7 +2684,7 @@ if(OPS){document.body.classList.add('ops');document.querySelectorAll('#opMenu bu
 $('#opBtn').onclick=e=>{e.stopPropagation();if(OPS)$('#opWrap').classList.toggle('open');};
 document.addEventListener('click',()=>$('#opWrap').classList.remove('open'));
 document.querySelectorAll('#opMenu button').forEach(b=>b.onclick=()=>{$('#opWrap').classList.remove('open');if(!b.classList.contains('cur'))location.href=b.dataset.href;});
-$('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){window.PAPEL=!window.PAPEL;b.classList.toggle('on',window.PAPEL);window.__papel(window.PAPEL);return;}if(b.dataset.pt){if(b.dataset.pt==='esteira'&&window.MSEP){$('#estr [data-ms]').classList.remove('on');window.__msep(false);}[...$('#estr').children].forEach(q=>{if(q.dataset.pt)q.classList.toggle('on',q===b);});if(window.__esteira)window.__esteira(b.dataset.pt==='esteira');return;}if(b.dataset.ms){const on=!window.MSEP;b.classList.toggle('on',on);if(window.__msep)window.__msep(on);return;}if(b.dataset.md){window.MESA2=!window.MESA2;b.classList.toggle('on',window.MESA2);if(window.MESA2&&window.MSEP){$('#estr [data-ms]').classList.remove('on');window.__msep(false);}if(window.MESA2&&window.ESTEIRA)$('#estr [data-pt=mesao]').click();if(window.__mesa2)window.__mesa2(window.MESA2);return;}if(b.dataset.d){window.DUPLO=!window.DUPLO;b.classList.toggle('on',window.DUPLO);if(window.BIN2G)BIN2G.visible=window.DUPLO;return;}if(b.dataset.e){if(window.RAILG){RAILG.visible=b.dataset.e==='trilho'&&!window.ESTEIRA;HOOKG.visible=b.dataset.e!=='trilho'&&!window.ESTEIRA;}[...$('#estr').children].forEach(q=>{if(q.dataset.e)q.classList.toggle('on',q===b);});if(window.__procVis)__procVis();return;}setMode(b.dataset.m);});
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){window.PAPEL=!window.PAPEL;b.classList.toggle('on',window.PAPEL);window.__papel(window.PAPEL);return;}if(b.dataset.pt){if(b.dataset.pt==='mesao'){if(window.MSEP)window.__msep(false);if(window.MESA2){window.MESA2=false;window.__mesa2(false);}}if(b.dataset.pt==='esteira'&&window.MSEP){$('#estr [data-ms]').classList.remove('on');window.__msep(false);}[...$('#estr').children].forEach(q=>{if(q.dataset.pt)q.classList.toggle('on',q===b);});if(window.__esteira)window.__esteira(b.dataset.pt==='esteira');return;}if(b.dataset.xc){[...document.querySelectorAll('#exst [data-xc]')].forEach(q=>q.classList.toggle('on',q===b));if(window.__expPC)window.__expPC(b.dataset.xc);return;}if(b.dataset.t3){window.TRIPLO=!window.TRIPLO;if(window.TRIPLO&&!window.MSEP){window.__msep(true);window.TRIPLO=true;}if(window.__sepPlace)__sepPlace();return;}if(b.dataset.ms){const on=!window.MSEP;b.classList.toggle('on',on);if(window.__msep)window.__msep(on);return;}if(b.dataset.md){window.MESA2=!window.MESA2;b.classList.toggle('on',window.MESA2);if(window.MESA2&&window.MSEP){$('#estr [data-ms]').classList.remove('on');window.__msep(false);}if(window.MESA2&&window.ESTEIRA)$('#estr [data-pt=mesao]').click();if(window.__mesa2)window.__mesa2(window.MESA2);return;}if(b.dataset.d){window.DUPLO=!window.DUPLO;b.classList.toggle('on',window.DUPLO);if(window.BIN2G)BIN2G.visible=window.DUPLO;return;}if(b.dataset.e){if(window.RAILG){RAILG.visible=b.dataset.e==='trilho'&&!window.ESTEIRA;HOOKG.visible=b.dataset.e!=='trilho'&&!window.ESTEIRA;}document.querySelectorAll('#estr [data-e]').forEach(q=>q.classList.toggle('on',q===b));if(window.__procVis)__procVis();return;}setMode(b.dataset.m);});
 addEventListener('keydown',e=>{
   if(e.code==='Space'){e.preventDefault();togglePlay();}
   if(e.key==='1')setMode('proc');if(e.key==='2')setMode('exp');
@@ -2821,5 +2895,24 @@ window.__sim={GLB,cam,scene,renderer,sun,sim,actors,routes,GAI,GAIX,view,DESC,FE
    tg.onclick=()=>{document.body.classList.toggle('ctrlHidden');upd();};document.body.appendChild(tg);addEventListener('keydown',e=>{if((e.key==='h'||e.key==='H')&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')){tg.click();}});}
   const row=document.createElement('div');row.className='row3';['bHome','bPlay','bTags'].forEach(id=>{const e=document.getElementById(id);if(e)row.appendChild(e);});ctrl.appendChild(row);
   [...ctrl.querySelectorAll('hr')].forEach(hr=>{const n=hr.nextElementSibling;if(!n||n.tagName==='HR'||n.offsetParent===null&&n.tagName!=='DIV')hr.remove();});
-  const c=document.querySelector('.top .center');if(c)c.style.display='none';})();</script></body>
+  const c=document.querySelector('.top .center');if(c)c.style.display='none';})();</script>
+<script>(function(){const ctrl=document.querySelector('.ctrl');if(!ctrl)return;ctrl.classList.add('pro');
+  const q=s=>document.querySelector(s),mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+  const head=mk('div','pHead','<i></i><div><b>Painel de controle</b><small>Simulação operacional · Layout XPT</small></div>'),body=mk('div','pBody');
+  [...ctrl.children].forEach(c=>{if(!c.classList.contains('row3'))body.appendChild(c);});ctrl.insertBefore(body,ctrl.firstChild);ctrl.insertBefore(head,body);
+  const modes=q('#modes'),tabs=mk('div','tabs');tabs.append(q('#modes [data-m=proc]'),q('#modes [data-m=exp]'));modes.insertBefore(tabs,modes.firstChild);
+  const grp=(lab,cls,btns)=>{const g=mk('div','grp');g.append(mk('div','glab',lab));const w=mk('div',cls);btns.forEach(b=>{if(b){b.removeAttribute('style');w.appendChild(b);}});g.append(w);return g;};
+  const es=q('#estr'),B=s=>es.querySelector(s);es.className='opt';
+  const g1=grp('Layout da mesa','seg c2',[B('[data-pt=mesao]'),B('[data-pt=esteira]'),B('[data-md]'),B('[data-ms]')]);
+  const g2=grp('Computador','seg c3',[B('[data-e=trilho]'),B('[data-e=ganchos]'),B('[data-e=mesa]')]);
+  const g3=grp('Equipe e gaiolas','tgl',[B('[data-d]'),B('[data-t3]'),B('[data-g]')]);
+  es.innerHTML='';es.append(g1,g2,g3);
+  const ex=q('#exst');let xb=[];if(ex){xb=[...ex.querySelectorAll('button')];ex.innerHTML='';ex.className='opt';ex.append(grp('Computador','seg c3',xb));}
+  const vis=mk('div','vis');vis.append(q('#bRoof'),q('#bFps'));const vg=mk('div','grp');vg.append(mk('div','glab','Visualização'),vis);modes.parentNode.insertBefore(vg,modes.nextSibling);
+  const tabsLab=mk('div','glab','Área');modes.insertBefore(tabsLab,tabs);
+  const sync=()=>{const on=q('#modes .tabs [data-m].on'),m=on?on.dataset.m:'proc';es.style.display=m==='proc'?'flex':'none';if(ex)ex.style.display=m==='exp'?'flex':'none';
+    const E=!!window.ESTEIRA,M2=!!window.MESA2,MS=!!window.MSEP,t=(s,v)=>{const b=B(s);if(b)b.classList.toggle('on',v);};
+    t('[data-pt=mesao]',!E&&!M2&&!MS);t('[data-pt=esteira]',E);t('[data-md]',M2);t('[data-ms]',MS);t('[data-d]',!!window.DUPLO);t('[data-t3]',!!window.TRIPLO);t('[data-g]',!!window.PAPEL);};
+  modes.addEventListener('click',()=>setTimeout(sync,0));setInterval(sync,400);sync();
+})();</script></body>
 </html>
