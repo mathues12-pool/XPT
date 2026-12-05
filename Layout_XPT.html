@@ -109,7 +109,7 @@ body.ctrlHidden .ctrl{transform:translateX(calc(100% + 30px));opacity:0;pointer-
   <div class="center">
   <div class="modes" id="modes">
     <button data-m="proc" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 7.5L12 12.5l8.7-5M12 22V12.5"/></svg>Processamento</button>
-    <span id="estr" style="display:flex;gap:2px;margin:0 2px;background:#e3e9f6;border-radius:9px;padding:2px"><button data-e="trilho" class="on" style="padding:6px 10px;font-size:12px">Trilho</button><button data-e="ganchos" style="padding:6px 10px;font-size:12px">Suporte</button><button data-d="1" style="padding:6px 10px;font-size:12px">Processamento duplo</button><button data-g="1" style="padding:6px 10px;font-size:12px">Gaiolas de papelão</button></span>
+    <span id="estr" style="display:flex;gap:2px;margin:0 2px;background:#e3e9f6;border-radius:9px;padding:2px"><button data-e="trilho" class="on" style="padding:6px 10px;font-size:12px">Trilho</button><button data-e="ganchos" style="padding:6px 10px;font-size:12px">Suporte</button><button data-d="1" style="padding:6px 10px;font-size:12px">Processamento duplo</button><button data-md="1" style="padding:6px 10px;font-size:12px">Mesa dupla</button><button data-g="1" style="padding:6px 10px;font-size:12px">Gaiolas de papelão</button></span>
     <button data-m="exp"><svg class="i" viewBox="0 0 24 24"><path d="M3 13l2-5h11l3 5v4H3z"/><circle cx="7" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>Expedição</button>
   </div>
   <button id="bRoof" class="roofBtn" title="Mostrar / ocultar o teto do galpão (tecla T)"><svg class="i" viewBox="0 0 24 24"><path d="M2 10l10-6 10 6"/><path d="M4 10v10h16V10"/><path d="M2 10h20"/></svg><span>Teto</span></button>
@@ -991,7 +991,7 @@ function moveAlong(a,pts,speed,o){
   return run(dt=>{
     if(i>=pts.length)return true;
     const p=a.g.position,dx=pts[i][0]-p.x,dz=pts[i][1]-p.z,dist=Math.hypot(dx,dz);let sp=speed;
-    if(!o.back&&dist>0.02){const diff=angDiff(Math.atan2(dx,dz),a.g.rotation.y),mt=a.turn*dt;a.g.rotation.y+=clamp(diff,-mt,mt);if(Math.abs(diff)>0.6)sp*=a.type==='jack'?0.3:0.6;}
+    if(!o.back&&dist>0.02){const diff=angDiff(Math.atan2(dx,dz),a.g.rotation.y),mt=a.turn*dt;a.g.rotation.y+=clamp(diff,-mt,mt);if(Math.abs(diff)>0.6)sp*=a.type==='jack'?0.3:(Math.abs(diff)>1.0&&!a.cart?0:0.6);}
     const step=Math.min(dist,sp*dt);
     if(dist>1e-4){p.x+=dx/dist*step;p.z+=dz/dist*step;}
     a.moved+=step;
@@ -1422,7 +1422,7 @@ const SCRTX=(()=>{const mk=st=>{const c=document.createElement('canvas');c.width
   x.fillStyle=st==='idle'?'#6b7280':'#fff';x.font='bold 30px Arial';x.fillText(st==='ok'?'✔  BIPADO COM SUCESSO':st==='err'?'✖  FALHA NA LEITURA':'AGUARDANDO LEITURA',22,185);
   x.fillStyle='#4b5563';x.font='17px Arial';[['Rota',st==='ok'?'R2 · Zona Norte':'—'],['Gaiola',st==='ok'?'A3':'—'],['Status',st==='err'?'Enviar para tratativas':st==='ok'?'Liberado':'—']].forEach(([a,b],i)=>{x.fillText(a+':',16,240+i*28);x.fillStyle='#111827';x.fillText(b,110,240+i*28);x.fillStyle='#4b5563';});
   const t=new T.CanvasTexture(c);t.anisotropy=4;return t;};return {idle:mk('idle'),ok:mk('ok'),err:mk('err')};})();
-const SCRM={},scrMat=x=>SCRM[x]||(SCRM[x]=new T.MeshBasicMaterial({map:SCRTX.idle,toneMapped:false}));
+const SCRM={},scrMat=x=>{const k=(window.SCRT||'')+x;return SCRM[k]||(SCRM[k]=new T.MeshBasicMaterial({map:SCRTX.idle,toneMapped:false}));};
 function scrSet(x,st){const m=SCRM[x];if(!m)return;m.map=SCRTX[st];clearTimeout(m._t);m._t=setTimeout(()=>{m.map=SCRTX.idle;},1600);}
 function mesaoHook(x,par,flip){                                     // suporte fino preso na lateral da mesa com o computador suspenso
   const g=new T.Group();g.position.set(x,0,1.7);g.rotation.y=flip?PI:0;par.add(g);const dk=0x2c3340,top=TBL_Y+1.3;
@@ -1442,13 +1442,15 @@ function mesaoRail(par){                                             // trilho e
 function railScreen(x,par,flip){                                     // tela pendurada no trilho; flip = virada para o outro lado do mesão
   const y=FLOOR+2.6,zr=1.7;box(0.04,0.6,0.04,0x2c3340,x,y-0.32,zr,par);box(0.1,0.05,0.1,0x2c3340,x,y-0.62,zr,par);
   box(0.58,0.37,0.05,0x1f2735,x,y-0.82,zr,par);const s=new T.Mesh(new T.PlaneGeometry(0.52,0.31),scrMat(x));s.position.set(x,y-0.82,zr+(flip?0.028:-0.028));s.rotation.y=flip?0:PI;par.add(s);}
-async function mesaoInd(w){                                           // indução na ponta da mesa
+const TBD=()=>window.TB1||(window.TB1={MIN,MSQ,M2:M2SLOTS});
+async function mesaoInd(w){const TB=w.tb||TBD();                                           // indução na ponta da mesa
   await wait(1);
   while(true){
     if(w.breakReq){await takeBreak(w);continue;}
+    if(w.tb&&!window.MESA2){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}
     if(w.extra&&!SIMC[w.extra]&&!(window.DUPLO&&w.extra!=='xi')){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
-    const fs=FEED.filter(f=>f.g&&f.g.userData.n>0&&!f.res),sl=MIN.find(s=>putOK(MIN,s,SIMC.stackI));
-    if(!fs.length||!sl){w.pose='idle';w.status=!sl?'Aguardando o 1º Sorting':'Aguardando gaylord / saca';await faceTo(w,2.35,1.7);await wait(0.35);continue;}
+    const fs=FEED.filter(f=>f.g&&f.g.userData.n>0&&!f.res),sl=TB.MIN.find(s=>putOK(TB.MIN,s,SIMC.stackI));
+    if(!fs.length||!sl){w.pose='idle';w.status=!sl?'Aguardando o 1º Sorting':'Aguardando gaylord / saca';await faceTo(w,2.35,w.tcz||1.7);await wait(0.35);continue;}
     const f=fs[Math.floor(Math.random()*fs.length)];f.res=true;sl.res=true;
     w.status=f.g.userData.kind==='sack'?'Retirando pacotes das sacas':'Retirando pacotes da gaylord';
     await faceTo(w,f.x-OFF,f.z);w.pose='low';await wait(0.2);
@@ -1463,12 +1465,13 @@ const below=(L,s)=>L.find(q=>q.l===0&&q.x===s.x&&q.z===s.z),above=(L,s)=>L.find(
 const putOK=(L,s,stk)=>!s.p&&!s.res&&(s.l===0||(stk&&below(L,s).p&&!below(L,s).res));
 const takeOK=(L,s)=>s.p&&!s.res&&(s.l===1||!(above(L,s)&&(above(L,s).p||above(L,s).res)));
 const xw=k=>k>1?0.7*(k-1):0;
-async function mesaoBip1(w){                                         // 1ª bipagem: pega na ponta, bipa e deixa entre as bipagens
+async function mesaoBip1(w){const TB=w.tb||TBD();                                         // 1ª bipagem: pega na ponta, bipa e deixa entre as bipagens
   await wait(1.5);
   while(true){
     if(w.breakReq){await takeBreak(w);continue;}
+    if(w.tb&&!window.MESA2){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}
     if(w.extra&&!SIMC[w.extra]&&!(window.DUPLO&&w.extra!=='xi')){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
-    const s=MIN.filter(s=>takeOK(MIN,s)).sort((a,b)=>(b.l-a.l)||(b.x-a.x))[0],d=MSQ.filter(q=>putOK(MSQ,q,SIMC.stack1)).sort((a,b)=>(a.l-b.l)||(a.x-b.x))[0];
+    const s=TB.MIN.filter(s=>takeOK(TB.MIN,s)).sort((a,b)=>(b.l-a.l)||(b.x-a.x))[0],d=TB.MSQ.filter(q=>putOK(TB.MSQ,q,SIMC.stack1)).sort((a,b)=>(a.l-b.l)||(a.x-b.x))[0];
     if(!s||!d){w.pose='idle';w.status=!d?'Mesa entre os sortings cheia':'Aguardando pacote';await wait(0.25);continue;}
     s.res=true;d.res=true;const k=SIMC.b1;w.status='Pegando o pacote';await faceTo(w,s.x,s.z);w.pose='reach';await wait(0.25*k);
     const p=s.p;s.p=null;s.res=false;CORE.remove(p);setCarry(w,p.material);w.pose='idle';
@@ -1476,21 +1479,22 @@ async function mesaoBip1(w){                                         // 1ª bipa
     await faceTo(w,d.x,d.z);await mesaoPass(w,p,new T.Vector3(d.x,slotY(d),d.z),0.35,0.1);p.rotation.y=rnd(-0.4,0.4);d.p=p;d.res=false;w.pose='idle';await wait(0.1*k+xw(k));
   }
 }
-async function mesaoBip2(w){                                         // 2ª bipagem: pega entre as bipagens, bipa e passa para os acumulados
+async function mesaoBip2(w){const TB=w.tb||TBD();                                         // 2ª bipagem: pega entre as bipagens, bipa e passa para os acumulados
   await wait(2);
   while(true){
     if(w.breakReq){await takeBreak(w);continue;}
+    if(w.tb&&!window.MESA2){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}
     if(w.extra&&!SIMC[w.extra]&&!(window.DUPLO&&w.extra!=='xi')){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
-    const s=MSQ.filter(q=>takeOK(MSQ,q)).sort((a,b)=>(b.l-a.l)||(b.x-a.x))[0];
-    const busy=M2SLOTS.filter(q=>q.p||q.res).length,fr=busy>=M2MAX?[]:M2SLOTS.filter(q=>!q.p&&!q.res&&(q.l===0||M2SLOTS.some(r=>r.l===0&&r.x===q.x&&r.z===q.z&&r.p)));
+    const s=TB.MSQ.filter(q=>takeOK(TB.MSQ,q)).sort((a,b)=>(b.l-a.l)||(b.x-a.x))[0];
+    const busy=TB.M2.filter(q=>q.p||q.res).length,fr=busy>=M2MAX?[]:TB.M2.filter(q=>!q.p&&!q.res&&(q.l===0||TB.M2.some(r=>r.l===0&&r.x===q.x&&r.z===q.z&&r.p)));
     if(!s||!fr.length){w.pose='idle';w.status=s?'Mesa de acumulados cheia':'Aguardando pacote';await wait(0.25);continue;}
     const sl=fr.sort((a,b)=>a.l-b.l)[Math.floor(Math.random()*Math.min(6,fr.length))];sl.res=true;s.res=true;const k=SIMC.b2;
     w.status='Pegando o pacote';await faceTo(w,s.x,s.z);w.pose='reach';await wait(0.25*k);
     const p=s.p;s.p=null;s.res=false;CORE.remove(p);setCarry(w,p.material);w.pose='idle';
-    const BL=w.extra?(window.DUPLO?BINS2:null):BINS,eb=BL&&Math.random()<0.1?pick(BL):null;w.bipErr=!!(eb&&eb.n<10);
+    const BL=w.tb?(w.extra?null:BINS):w.extra?(window.DUPLO?BINS2:null):(window.MESA2?null:BINS),eb=BL&&Math.random()<0.1?pick(BL):null;w.bipErr=!!(eb&&eb.n<10);
     w.status='2º Sorting';await scanOnTable(w,p,k,SIMC.d2);w.bipErr=false;
     if(eb){const b=eb;if(b.n<10){sl.res=false;w.status=b.t[0]+b.t.slice(1).toLowerCase();await faceTo(w,b.x,b.z);
-      await mesaoPass(w,p,new T.Vector3(b.x+rnd(-0.25,0.25),FLOOR+0.32+Math.min(b.n,5)*0.06,b.z+rnd(-0.25,0.25)),0.4,0.25);b.list.push(p);b.n++;w.pose='idle';await faceTo(w,w.g.position.x,2.0);await wait(0.1);continue;}}
+      await mesaoPass(w,p,new T.Vector3(b.x+rnd(-0.25,0.25),FLOOR+0.32+Math.min(b.n,5)*0.06,b.z+rnd(-0.25,0.25)),0.4,0.25);b.list.push(p);b.n++;w.pose='idle';await faceTo(w,w.g.position.x,w.tcz||2.0);await wait(0.1);continue;}}
     await faceTo(w,sl.x,sl.z);await mesaoPass(w,p,new T.Vector3(sl.x,slotY(sl,sl.l),sl.z),0.5,0.35);
     p.rotation.y=rnd(-0.4,0.4);sl.p=p;sl.res=false;sl.t=performance.now();w.pose='idle';await wait(0.1*k+xw(k));
   }
@@ -1504,16 +1508,16 @@ async function bipAt(w,pt){                                          // laser do
   s.led.material.color.setHex(0x22ff88).convertSRGBToLinear();await wait(0.4);
   CORE.remove(m);CORE.remove(dot);m.geometry.dispose();await wait(0.15);s.led.material.color.setHex(0x149e55).convertSRGBToLinear();}
 async function scanOnTable(w,p,k,d){                                 // pacote na mesa à frente -> bipa -> pega de volta
-  const fz=w.home[1]>1.7?-1:1,x=w.g.position.x,sp=new T.Vector3(x,slotY(null,0),w.home[1]+fz*0.85);
+  const fz=w.home[1]>(w.tcz||1.7)?-1:1,x=w.g.position.x,sp=new T.Vector3(x,slotY(null,0),w.home[1]+fz*0.85);
   await faceTo(w,x,w.home[1]+fz*2);await mesaoPass(w,p,sp,0.22,0.05);p.rotation.y=0;w.pose='reach';await wait(0.12);
-  await bipAt(w,sp);scrSet(w.home[0],w.bipErr?'err':'ok');await wait(0.12*k+xw(k)+(d||0));
+  await bipAt(w,sp);scrSet((w.scrk||'')+w.home[0],w.bipErr?'err':'ok');await wait(0.12*k+xw(k)+(d||0));
   await wait(0.1);CORE.remove(p);setCarry(w,p.material);w.pose='idle';}
 const BINS=[{x:4.9,t:'AVARIAS'},{x:6.1,t:'FORA DE ABRANGÊNCIA'},{x:7.3,t:'FALHAS'}].map(b=>Object.assign(b,{z:-1.35,n:0,list:[]}));   // centralizadas atrás do 1º e 2º sorting
 const BINS2=[{x:5.7,t:'AVARIAS'},{x:6.9,t:'FORA DE ABRANGÊNCIA'},{x:8.1,t:'FALHAS'}].map(b=>Object.assign(b,{z:4.75,n:0,list:[],far:true}));   // processamento duplo
 function binAdd(b){const p=makePkg(rint(0,5));(b.far?BIN2G:CORE).add(p);p.position.set(b.x+rnd(-0.25,0.25),FLOOR+0.32+Math.min(b.n,5)*0.06,b.z+rnd(-0.25,0.25));p.rotation.y=rnd(0,PI);b.list.push(p);b.n++;}
 function foraBin(){
   window.BIN2G=new T.Group();BIN2G.visible=!!window.DUPLO;CORE.add(BIN2G);
-  const mk=(b,par)=>{const g=new T.Group();g.position.set(b.x,FLOOR,b.z);if(b.far)g.rotation.y=PI;par.add(g);const cc=0xc4935c,c2=0xb98a55;
+  const mk=(b,par)=>{const g=new T.Group();g.position.set(b.x,FLOOR,b.z);if(b.far)g.rotation.y=PI;par.add(g);b.g=g;const cc=0xc4935c,c2=0xb98a55;
     box(1.0,0.12,1.0,0xc99f68,0,0.06,0,g);box(1.0,0.03,1.0,c2,0,0.135,0,g);
     [[0,-0.48,1.0,0.04],[0,0.48,1.0,0.04],[-0.48,0,0.04,1.0],[0.48,0,0.04,1.0]].forEach(([x,z,w,d])=>box(w,0.55,d,cc,x,0.12+0.275,z,g));
     box(0.05,0.55,0.05,0x9aa6b8,0,0.95,-0.5,g);box(0.9,0.3,0.05,0xf26a2e,0,1.3,-0.5,g);
@@ -1537,6 +1541,25 @@ function mesaoLoops(){
   [X1,X2,XI].forEach(w=>w.g.visible=false);mesaoBip1(X1);mesaoBip2(X2);mesaoInd(XI);
   const SX3=[0,1,2].map(i=>pw2('S'+i,'Triagem',{vest:0xff8a3d,skin:SKIN[(i+2)%4],female:i===1},13.6+((8+i)%2)*0.8,0.6+Math.floor((8+i)/2)*0.8,-PI/2));
   SX3.forEach((w,i)=>{w.g.visible=false;sorterLoop(w,8+i);});
+  const MDG=new T.Group();MDG.visible=!!window.MESA2;CORE.add(MDG);window.MDG=MDG;
+  table(1.8,9.65,-3.15,-1.25,MDG);table(9.65,12.8,-3.15,0.75,MDG);
+  floorText('MESÃO 2',3.2,-4.35,1.6,'#8ea2c6',0,MDG);frame(0.3,-2.2,3.1,2.6,0xffc83d,MDG);
+  const TB2={MIN:MIN.map(s=>({x:s.x,z:s.z-3.9,l:s.l,p:null,res:false})),MSQ:MSQ.map(s=>({x:s.x,z:s.z-3.9,l:s.l,p:null,res:false})),M2:[]};
+  for(let l=0;l<2;l++)[11.45,11.95,12.45].forEach(x=>[-2.85,-2.2,-1.55,-0.9,-0.25,0.4].forEach(z=>TB2.M2.push({x,z,l,p:null,res:false,t:0})));
+  window.M2B=TB2.M2;window.TB2=TB2;
+  const mk2=(n,role,o,x,z,hd,ex)=>{const w=pw2(n,role,o,x,z,hd);w.tb=TB2;w.tcz=-2.2;w.scrk='b';if(ex)w.extra=ex;w.g.visible=false;return w;};
+  const I2=mk2('I2','Indução',{vest:0x4e93e6,skin:SKIN[1]},1.05,-2.2,PI/2);
+  const B2=mk2('B2','1º Sorting',{vest:0x4e93e6,skin:SKIN[2]},4.6,-3.75,0),C2=mk2('C2','2º Sorting',{vest:0x4e93e6,skin:SKIN[0],female:true},7.6,-3.75,0);
+  const X1b=mk2('X1b','1º Sorting',{vest:0x4e93e6,skin:SKIN[3]},5.4,-0.6,PI,'x1'),X2b=mk2('X2b','2º Sorting',{vest:0x4e93e6,skin:SKIN[1],female:true},8.4,-0.6,PI,'x2');
+  [B2,C2,X1b,X2b].forEach(w=>giveGun(w));I2.agile=1.6;
+  mesaoInd(I2);mesaoBip1(B2);mesaoBip2(C2);mesaoBip1(X1b);mesaoBip2(X2b);
+  const R2=new T.Group(),H2=new T.Group();R2.position.z=-3.9;H2.position.z=-3.9;RAILG.add(R2);HOOKG.add(H2);
+  window.SCRT='b';mesaoRail(R2);mesaoHook(4.6,H2);mesaoHook(7.6,H2);
+  const dr=[[5.4,'x1'],[8.4,'x2']].map(([x,k])=>{const r=new T.Group(),hh=new T.Group();R2.add(r);H2.add(hh);railScreen(x,r,true);mesaoHook(x,hh,true);return [r,hh,k];});window.SCRT='';
+  (async()=>{while(true){const on=!!window.MESA2;MDG.visible=R2.visible=H2.visible=on;dr.forEach(([r,hh,k])=>r.visible=hh.visible=on&&!!(window.DUPLO||SIMC[k]));await wait(0.3);}})();
+  window.__mesa2=on=>{BINS.forEach(b=>{const dz=(on?-5.0:-1.35)-b.z;b.z+=dz;if(b.g)b.g.position.z=b.z;b.list.forEach(p=>p.position.z+=dz);});      // caixas de tratativa vão para trás da 2ª mesa
+    if(!on)[TB2.MIN,TB2.MSQ,TB2.M2].forEach(L=>L.forEach(s=>{if(s.p&&!s.res){CORE.remove(s.p);s.p=null;}}));};
+  if(window.MESA2)window.__mesa2(true);
 }
 async function tratLoop(w){
   giveGun(w);let t=TRAT[0];const face=t=>turnTo(w,t.s>0?-PI/2:PI/2);
@@ -1584,7 +1607,7 @@ window.__sol=function(t){const m=window.__simMode;window.__simc(m,true);window._
   if(m==='ind'){if(t==='prod'){SIMC.di=0;IND[0].agile=2.6;}else SIMC.xi=1;}
   if(m==='s1'||m==='indr'){if(t==='prod'){SIMC.d1=0;SIMC.b1=0.6;}else SIMC.x1=1;}
   if(m==='s2'||m==='r1'){if(t==='prod'){SIMC.d2=0;SIMC.b2=0.4;}else SIMC.x2=1;}
-  if(m==='sort'){if(t==='prod'){SIMC.d1=0;SIMC.d2=0;SIMC.b1=0.6;SIMC.b2=0.4;}else{SIMC.x1=1;SIMC.x2=1;}}
+  if(m==='sort'){if(t==='prod'){SIMC.d1=0;SIMC.d2=0;SIMC.b1=0.6;SIMC.b2=0.4;}else{SIMC.x1=1;SIMC.x2=1;SIMC.d1=0;SIMC.d2=0;SIMC.b1=0.6;SIMC.b2=0.4;}}
   if(m==='sep'||m==='r12'){SIMC.fixRuas=1;if(t==='prod'){SIMC.s=0;}else if(t==='staff'){SIMC.nSort=11;}else if(t==='porta'){SIMC.portas=1;SIMC.s=0;}else{SIMC.sacas=1;SIMC.s=0;}}
 };
 const SIMSTATE={normal:[5,2,3],indr:[18,1,2],r1:[9,30,0],r12:[9,13,22],ind:[0,0,0],s1:[9,0,0],s2:[9,13,1],sep:[6,9,24],sort:[9,12,1],ok:[5,2,3]};
@@ -1697,6 +1720,7 @@ async function deliverCage(w,idx,tc){
   w.status='Voltando com a gaiola para o mesão';
   await pushCage(w,tc,[[LX,w.g.position.z],[LX,tc.home[1]],[LX-0.05,tc.home[1]]]);
   tc.g.position.set(tc.home[0],0,tc.home[1]);tc.g.rotation.y=0;tc.list=[];showCage(tc);tc.owner=null;tc.busy=false;tc.age=0;if(tc.jk)tc.jk.visible=false;}
+const M2ALL=()=>window.MESA2&&window.M2B?M2SLOTS.concat(M2B):M2SLOTS;
 async function sacaStep(w,idx){
   const PT=!!SIMC.portas,SL=PT?SACAS.concat(PORTAS):SACAS;
   const ruaFor=s=>GAI.filter(g=>g.route===s.route&&!g.away&&g.n+g.inc<GCAP&&mineUnit(idx,g.u)).sort((a,b)=>(a.n+a.inc)-(b.n+b.inc))[0];
@@ -1725,7 +1749,7 @@ async function sacaStep(w,idx){
       await deliverCage(w,idx,tc);return;}
     TCAGES.forEach(t=>{if(t.owner===idx&&!t.busy)t.age++;});}
   // 2) pega o pacote da mesa e põe na saca da rota (perto, sem andar até a rua)
-  const cand=M2SLOTS.filter(s=>s.p&&!s.taken&&!(s.l===0&&M2SLOTS.some(q=>q.l===1&&q.x===s.x&&q.z===s.z&&(q.p||q.res)))).sort((a,b)=>a.t-b.t);
+  const cand=M2ALL().filter(s=>s.p&&!s.taken&&!(s.l===0&&M2ALL().some(q=>q.l===1&&q.x===s.x&&q.z===s.z&&(q.p||q.res)))).sort((a,b)=>a.t-b.t);
   const fit=(sl,ex)=>SL.find(q=>q.route===sl.p.userData.route&&!q.taken&&q.n+q.inc+(ex===q?1:0)<SAC_CAP);
   for(const sl of cand){const sc=fit(sl);if(!sc)continue;
     const sz=sl.z<1.7?-0.5:3.9;sl.taken=true;sc.inc++;
@@ -1747,7 +1771,7 @@ async function sorterLoop(w,idx){
     if(w.breakReq){await takeBreak(w);continue;}
     if(idx>=SIMC.nSort){if(w.g.visible){w.g.visible=false;w.status='Fora do posto';}await wait(0.5);continue;}w.g.visible=true;
     if(SIMC.sacas||SIMC.portas){buildSacas();SACG.visible=true;TCAGES.forEach(t=>t.g.visible=!SIMC.portas);PORTG.visible=!!SIMC.portas;await sacaStep(w,idx);continue;}else if(SACG&&(SACG.visible||PORTG.visible))SACG.visible=PORTG.visible=false;
-    const cand=M2SLOTS.filter(s=>s.p&&!s.taken&&!(s.l===0&&M2SLOTS.some(q=>q.l===1&&q.x===s.x&&q.z===s.z&&(q.p||q.res))));
+    const cand=M2ALL().filter(s=>s.p&&!s.taken&&!(s.l===0&&M2ALL().some(q=>q.l===1&&q.x===s.x&&q.z===s.z&&(q.p||q.res))));
     let job=null;cand.sort((a,b)=>a.t-b.t);
     for(const s of cand){const r=s.p.userData.route;const gs=GAI.filter(g=>g.route===r&&!g.away&&g.n+g.inc<GCAP&&(!SIMC.fixRuas||mineUnit(idx,g.u)));if(gs.length){gs.sort((a,b)=>(a.n+a.inc)-(b.n+b.inc));job={s,g:gs[0]};break;}}
     if(!job){w.status=cand.length?(SIMC.fixRuas?'Aguardando pacotes das minhas ruas':'Gaiolas da rota cheias'):'Aguardando pacotes';w.pose='idle';
@@ -1770,7 +1794,7 @@ async function sorterLoop(w,idx){
   }
 }
 async function supPLoop(){
-  const w=supP,route=[[-14,-4],[-11.5,-2.4],[3.6,-2.4],[10.65,-1.4],[10.65,-8.0],[10.65,-1.4],[4.1,-1.4],[4.1,3.95],[-11.5,3.95],[-11.5,5.75],[-14,5.75],[-11.5,5.75],[-11.5,3.95],[4.1,3.95],[4.1,-1.4],[-11.5,-2.4]];
+  const w=supP,route=[[-14,-4],[-11.5,-4.3],[3.6,-4.3],[10.65,-1.4],[10.65,-8.0],[10.65,-1.4],[4.1,-1.4],[4.1,3.95],[-11.5,3.95],[-11.5,5.75],[-14,5.75],[-11.5,5.75],[-11.5,3.95],[4.1,3.95],[4.1,-4.3],[-11.5,-4.3]];
   w.status='Acompanhando o processamento';
   while(true)for(const p of route){await moveAlong(w,[p],2.4);if(Math.random()<0.25){w.pose='tablet';w.status='Checando indicadores';await wait(rnd(1.5,3));w.pose='idle';w.status='Acompanhando o processamento';}}
 }
@@ -2037,7 +2061,7 @@ function alongFwd(cur,rest,D,full){
   const n=full.length,p0=full[n-2],p1=full[n-1],L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])||1;return [a[0]+(p1[0]-p0[0])/L*d,a[1]+(p1[1]-p0[1])/L*d];
 }
 function cartTick(w){
-  const c=w.cart;if(!c){if(w.jk)w.jk.visible=false;return;}const p=w.g.position,g=c.g;let pos;
+  const c=w.cart;if(!c){if(w.jk&&!w.hasJack)w.jk.visible=false;return;}const p=w.g.position,g=c.g;let pos;
   if(c.mode==='trail'){const tr=c.trail,l=tr[tr.length-1];if(Math.hypot(p.x-l[0],p.z-l[1])>0.04)tr.push([p.x,p.z]);pos=alongBack(tr,[p.x,p.z],c.D);}
   else{while(c.i<c.path.length&&Math.hypot(p.x-c.path[c.i][0],p.z-c.path[c.i][1])<0.08)c.i++;pos=alongFwd([p.x,p.z],c.path.slice(c.i),c.D,c.path);}
   g.cx=pos[0];g.cz=pos[1];g.cry=Math.atan2(p.x-pos[0],p.z-pos[1]);
@@ -2045,6 +2069,7 @@ function cartTick(w){
   if(window.PAPEL){if(!w.jk){w.jk=jackMesh();X.add(w.jk);}w.jk.visible=true;w.jk.position.set(g.cx,FLOOR,g.cz);w.jk.rotation.y=g.cry+PI;}else if(w.jk)w.jk.visible=false;
 }
 // liberador: busca a gaiola da rota, leva até a mesa e passa pacote a pacote ao motorista
+const JKX={used:0};window.JKX=JKX;
 async function libLoop(w,idx){
   const h=w.half;await wait(idx*0.8);
   while(true){
@@ -2054,6 +2079,7 @@ async function libLoop(w,idx){
     if(r){const c=GAIX.filter(q=>q.route===r.i&&!q.away&&q.inc===0&&q.n>=3);if(c.length){c.sort((a,b)=>b.n-a.n);g=c[0];}}
     if(!r||!g){w.status=r?'Aguardando a gaiola da rota encher':'Aguardando motorista';w.pose='idle';
       if(!near(w,w.home[0],w.home[1]))await moveAlong(w,[[w.g.position.x,cz(h)],[w.home[0],cz(h)],w.home],3.4);await turnTo(w,PI);await wait(0.6);continue;}
+    if(window.PAPEL&&!w.hasJack){if(JKX.used>=2){w.status='Aguardando a paleteira desocupar';w.pose='idle';await wait(0.5);continue;}JKX.used++;w.hasJack=true;}
     r.claim=w;g.away=true;r.car.target=g.n;setGaiX(g);
     const c=cz(h);
     w.status='Buscando gaiola · Rua '+String.fromCharCode(64+g.num);
@@ -2080,7 +2106,7 @@ async function libLoop(w,idx){
     const back=[[-2.1,r.z],[-2.1,c]].concat(gIn(g));
     w.cart={g,mode:'lead',path:back,i:0,D:1.0};w.pose='push';
     await moveAlong(w,back,2.6);
-    w.cart=null;w.pose='idle';g.away=false;g.cx=g.x;g.cz=g.z;g.cry=g.ry0;setGaiX(g);(async()=>{await wait(rnd(10,18));g.n=rint(7,GCAP);setGaiX(g);})();   // reposição própria da expedição
+    w.cart=null;w.pose='idle';g.away=false;g.cx=g.x;g.cz=g.z;g.cry=g.ry0;setGaiX(g);if(w.hasJack){w.hasJack=false;JKX.used--;}(async()=>{await wait(rnd(10,18));g.n=rint(7,GCAP);setGaiX(g);})();   // reposição própria da expedição
     await moveAlong(w,gOut(g).concat([[w.home[0],c],w.home]),3.6);
   }
 }
@@ -2468,7 +2494,7 @@ canvas.addEventListener('pointermove',e=>{
   updateCam();
 });
 canvas.addEventListener('pointerup',e=>{if(FP.on){FP.dragLook=false;return;}canvas.classList.remove('drag');if(drag&&!drag.pan&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<5)selectAt(e.clientX,e.clientY);drag=null;});
-canvas.addEventListener('wheel',e=>{e.preventDefault();if(FP.on)return;view.anchor=follow?null:{x:e.clientX,y:e.clientY};view.zoomT=clamp(view.zoomT*(e.deltaY<0?1.13:1/1.13),0.35,7);},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(FP.on)return;view.anchor=follow?null:{x:e.clientX,y:e.clientY};view.zoomT=clamp(view.zoomT*(e.deltaY<0?1.13:1/1.13),0.35,40);},{passive:false});
 const ray=new T.Raycaster(),groundPlane=new T.Plane(new T.Vector3(0,1,0),0);
 function groundAt(px,py){ray.setFromCamera(new T.Vector2(px/innerWidth*2-1,-(py/innerHeight)*2+1),cam);const v=new T.Vector3();return ray.ray.intersectPlane(groundPlane,v)?v:null;}
 function selectAt(px,py){
@@ -2481,8 +2507,8 @@ function selectAt(px,py){
 }
 function unfollow(){follow=null;$('#sel').classList.remove('on');}
 $('#selX').onclick=()=>{unfollow();view.anchor=null;view.zoomT=HOME.zoom;};
-$('#bIn').onclick=()=>{view.anchor=null;view.zoomT=clamp(view.zoomT*1.3,0.35,7);};
-$('#bOut').onclick=()=>{view.anchor=null;view.zoomT=clamp(view.zoomT/1.3,0.35,7);};
+$('#bIn').onclick=()=>{view.anchor=null;view.zoomT=clamp(view.zoomT*1.3,0.35,40);};
+$('#bOut').onclick=()=>{view.anchor=null;view.zoomT=clamp(view.zoomT/1.3,0.35,40);};
 $('#bRotL').onclick=()=>view.azT-=PI/4;
 $('#bRotR').onclick=()=>view.azT+=PI/4;
 $('#bHome').onclick=()=>{unfollow();view.anchor=null;view.azT=HOME.az;view.el=HOME.el;view.zoomT=HOME.zoom;view.target.set(HOME.tx,0,HOME.tz);};
@@ -2503,7 +2529,7 @@ if(OPS){document.body.classList.add('ops');document.querySelectorAll('#opMenu bu
 $('#opBtn').onclick=e=>{e.stopPropagation();if(OPS)$('#opWrap').classList.toggle('open');};
 document.addEventListener('click',()=>$('#opWrap').classList.remove('open'));
 document.querySelectorAll('#opMenu button').forEach(b=>b.onclick=()=>{$('#opWrap').classList.remove('open');if(!b.classList.contains('cur'))location.href=b.dataset.href;});
-$('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){window.PAPEL=!window.PAPEL;b.classList.toggle('on',window.PAPEL);window.__papel(window.PAPEL);return;}if(b.dataset.d){window.DUPLO=!window.DUPLO;b.classList.toggle('on',window.DUPLO);if(window.BIN2G)BIN2G.visible=window.DUPLO;return;}if(b.dataset.e){if(window.RAILG){RAILG.visible=b.dataset.e==='trilho';HOOKG.visible=!RAILG.visible;}[...$('#estr').children].forEach(q=>{if(q.dataset.e)q.classList.toggle('on',q===b);});return;}setMode(b.dataset.m);});
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){window.PAPEL=!window.PAPEL;b.classList.toggle('on',window.PAPEL);window.__papel(window.PAPEL);return;}if(b.dataset.md){window.MESA2=!window.MESA2;b.classList.toggle('on',window.MESA2);if(window.__mesa2)window.__mesa2(window.MESA2);return;}if(b.dataset.d){window.DUPLO=!window.DUPLO;b.classList.toggle('on',window.DUPLO);if(window.BIN2G)BIN2G.visible=window.DUPLO;return;}if(b.dataset.e){if(window.RAILG){RAILG.visible=b.dataset.e==='trilho';HOOKG.visible=!RAILG.visible;}[...$('#estr').children].forEach(q=>{if(q.dataset.e)q.classList.toggle('on',q===b);});return;}setMode(b.dataset.m);});
 addEventListener('keydown',e=>{
   if(e.code==='Space'){e.preventDefault();togglePlay();}
   if(e.key==='1')setMode('proc');if(e.key==='2')setMode('exp');
