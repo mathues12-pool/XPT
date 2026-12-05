@@ -527,7 +527,7 @@ const GCAP=12,GAI=[];
   for(let k=0;k<6;k++){const z=h*(9.75-k*1.38);GAI.push({h,ri,num,rua:L,x:rx.x,side:rx.side,z,route:base+(ri<6?Math.floor(ri/2):k%3),n:rint(3,9),inc:0,away:false,cx:rx.x,cz:z,cry:0,ry0:0,id:GAI.length,ax,u:num-1,end:false,sp:[rx.x+rx.side*1.0,z],face:-rx.side*PI/2,lbl:L+(6-k)});}
   const zc=h*6.3;frame(rx.x+rx.side*0.35,zc,1.8,8.4,0xffc83d,SHC);
   box(1.7,0.015,8.3,0xfff6dc,rx.x+rx.side*0.35,FLOOR+0.02,zc,SHC,{noCast:true});
-  floorText('RUA '+L,rx.x,h*1.75,1.3,'#c98e00',PI/2,SHC);
+  floorText('RUA '+L,rx.x,h*1.55,0.95,'#c98e00',0,SHC);
 }));
 const gIn=g=>g.end?[[g.ax,cz(g.h)],[g.x,g.sp[1]-g.h*0.6],g.sp]:[[g.ax,cz(g.h)],[g.ax,g.z],g.sp];   // entra pelo corredor (nunca pela parede)
 const gOut=g=>gIn(g).slice(0,-1).reverse();
@@ -547,13 +547,13 @@ const meshTex=(function(){
 const GN=GAI.length,dmy=new T.Object3D(),tmpC=new T.Color();
 const panelGeo=new T.PlaneGeometry(1.06,1.5),panelMat=new T.MeshStandardMaterial({map:meshTex,alphaTest:0.4,side:T.DoubleSide,roughness:0.42,metalness:0.75});
 const lblGeo=new T.PlaneGeometry(0.3,0.3);lblGeo.rotateX(-PI/2);
-const FLAPG=new T.PlaneGeometry(0.53,1.45),FLAPM=new T.MeshStandardMaterial({color:0xc4935c,roughness:0.9,side:T.DoubleSide}),FLC=Math.cos(10*PI/180),FLS=Math.sin(10*PI/180);
+const FLAPG=new T.PlaneGeometry(0.53,1.45),FLAPM=new T.MeshStandardMaterial({color:0xc4935c,roughness:0.9,side:T.DoubleSide}),FLC=Math.cos(10*PI/180),FLS=Math.sin(10*PI/180),STRIPG=new T.PlaneGeometry(0.27,1.45);
 const setM=(im,i,x,y,z,ry,s)=>{dmy.position.set(x,y,z);dmy.rotation.set(0,ry||0,0);const k=s==null?1:s;dmy.scale.set(k,k,k);dmy.updateMatrix();im.setMatrixAt(i,dmy.matrix);};
 const pkgLocal=i=>{const l=Math.floor(i/4),q=i%4;return [(q&1?0.24:-0.24),FLOOR+0.2+0.17+l*0.36,(q&2?0.24:-0.24)];};
 function makeGaiSet(parent){
   const S={base:new T.InstancedMesh(G(1.1,0.16,1.1),M(0x55607a),GN),post:new T.InstancedMesh(G(0.05,1.62,0.05),M(0x9aa6b8),GN*4),
     panel:new T.InstancedMesh(panelGeo,panelMat,GN*3),tag:new T.InstancedMesh(G(0.05,0.28,0.66),M(0xf26a2e),GN),
-    pkg:new T.InstancedMesh(G(0.42,0.34,0.42),(()=>{const m=new T.MeshStandardMaterial({color:0xffffff});cardMat(m,0xffffff);return m;})(),GN*GCAP),lbl:new T.InstancedMesh(lblGeo,LABELMAT,GN*GCAP),flap:new T.InstancedMesh(FLAPG,FLAPM,GN*2)};S.flap.visible=!!window.PAPEL;
+    pkg:new T.InstancedMesh(G(0.42,0.34,0.42),(()=>{const m=new T.MeshStandardMaterial({color:0xffffff});cardMat(m,0xffffff);return m;})(),GN*GCAP),lbl:new T.InstancedMesh(lblGeo,LABELMAT,GN*GCAP),flap:new T.InstancedMesh(FLAPG,FLAPM,GN*2),strip:new T.InstancedMesh(STRIPG,FLAPM,GN*2)};S.flap.visible=false;S.strip.visible=!!window.PAPEL;S.tag.visible=!window.PAPEL;
   for(const k in S){const m=S[k];m.castShadow=k!=='panel'&&k!=='lbl';m.receiveShadow=true;parent.add(m);}
   for(let i=0;i<GN*GCAP;i++)S.pkg.setColorAt(i,tmpC.setHex(PKGCOLS[(i*7+3)%PKGCOLS.length]).lerp(PKGWHITE,0.55).convertSRGBToLinear());
   return S;
@@ -567,7 +567,8 @@ function placeGai(S,g,x,z,ry,vis){
   p=at(0,0.53);setM(S.panel,i*3+1,p[0],FLOOR+0.96,p[1],ry,v);
   p=at(-g.side*0.53,0);setM(S.panel,i*3+2,p[0],FLOOR+0.96,p[1],ry+PI/2,v);
   p=at(g.side*0.56,0);setM(S.tag,i,p[0],FLOOR+1.7,p[1],ry,v);
-  [1,-1].forEach((sg,j)=>{const dx=g.side*FLC,dz=sg*FLS;p=at(g.side*0.53+dx*0.265,sg*0.53+dz*0.265);setM(S.flap,i*2+j,p[0],FLOOR+0.93,p[1],ry+Math.atan2(-dz,dx),v);});   // abas da frente abertas (papelão)
+  [1,-1].forEach((sg,j)=>{const dx=g.side*FLC,dz=sg*FLS;p=at(g.side*0.53+dx*0.265,sg*0.53+dz*0.265);setM(S.flap,i*2+j,p[0],FLOOR+0.93,p[1],ry+Math.atan2(-dz,dx),v);});
+  [1,-1].forEach((sg,j)=>{p=at(g.side*0.53,sg*0.395);setM(S.strip,i*2+j,p[0],FLOOR+0.93,p[1],ry+PI/2,v);});   // bordas da frente fechadas (scuttle)
   for(let k=0;k<GCAP;k++){const q=pkgLocal(k),on=vis&&k<g.n?1:0;p=at(q[0],q[2]);setM(S.pkg,i*GCAP+k,p[0],q[1],p[1],ry,on);setM(S.lbl,i*GCAP+k,p[0],q[1]+0.172,p[1],ry+(k%3)*0.5,on);}
   for(const k in S)S[k].instanceMatrix.needsUpdate=true;
 }
@@ -577,18 +578,18 @@ const GAIX=GAI.map(g=>Object.assign({},g,{n:rint(5,10),inc:0,away:false,x:g.x+OF
 function setGaiX(g){placeGai(GX,g,g.cx,g.cz,g.cry,true);}                 // expedição: estoque próprio, não mexe no do processamento
 GAI.forEach(setGai);GAIX.forEach(setGaiX);
 const GLBL=new T.Group();CORE.add(GLBL);                                // etiqueta de identificação de cada gaiola (A1, A2... H volumoso)
-GAI.forEach(g=>{const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle='#fbfbf8';x.fillRect(0,0,128,64);x.fillStyle='#ee4d2d';x.fillRect(0,0,128,12);
-  x.fillStyle='#14181f';x.font='bold 40px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(g.lbl,64,39);
-  const t=new T.CanvasTexture(c);t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(0.3,0.15),new T.MeshBasicMaterial({map:t,toneMapped:false}));GLBL.add(m);g.lm=m;});
+GAI.forEach(g=>{const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle=['#ee4d2d','#2563eb','#16a34a','#f59e0b','#9333ea','#0891b2'][g.route];x.fillRect(0,0,128,64);
+  x.fillStyle='#fff';x.font='bold 40px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(g.lbl,64,39);
+  const t=new T.CanvasTexture(c);t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(0.25,0.125),new T.MeshBasicMaterial({map:t,toneMapped:false}));GLBL.add(m);g.lm=m;});
 window.gaiLbls=function(){const pa=!!window.PAPEL;GAI.forEach(g=>{const m=g.lm,c=Math.cos(g.ry0),s=Math.sin(g.ry0),at=(lx,lz)=>[g.x+lx*c+lz*s,g.z-lx*s+lz*c];let lx,lz,nx,nz,y;
-  if(pa){const dx=g.side*FLC,dz=FLS;nx=-dz*g.side;nz=dx*g.side;lx=g.side*0.53+dx*0.36+nx*0.006;lz=0.53+dz*0.36+nz*0.006;y=FLOOR+1.45;}   // na aba da frente, em cima
+  if(pa){lx=g.side*0.537;lz=0.395;nx=g.side;nz=0;y=FLOOR+1.45;}   // na aba da frente, em cima
   else{lx=g.side*0.565;lz=0.3;nx=g.side;nz=0;y=FLOOR+1.4;}
   const p=at(lx,lz),wx=nx*c+nz*s,wz=-nx*s+nz*c;m.position.set(p[0],y,p[1]);m.rotation.set(0,Math.atan2(wx,wz),0);});};
 gaiLbls();
 const CARDP=new T.MeshStandardMaterial({color:0xc4935c,roughness:0.9,side:T.DoubleSide}),CARDE=M(0xa97c48,{roughness:0.9}),CARDB=M(0xc99f68,{roughness:0.85});
 const ORIGM=new Map([GP,GX].map(S=>[S,{panel:S.panel.material,post:S.post.material,base:S.base.material}]));
 window.__papel=on=>{
-  [GP,GX].forEach(S=>{S.flap.visible=on;const o=ORIGM.get(S);S.panel.material=on?CARDP:o.panel;S.post.material=on?CARDE:o.post;S.base.material=on?CARDB:o.base;});
+  [GP,GX].forEach(S=>{S.strip.visible=on;S.tag.visible=!on;const o=ORIGM.get(S);S.panel.material=on?CARDP:o.panel;S.post.material=on?CARDE:o.post;S.base.material=on?CARDB:o.base;});
   if(window.SACG)SACG.traverse(m=>{if(!m.isMesh)return;if(m.userData.wire==null&&(m.material===panelMat||m.material===CARDP))m.userData.wire=true;if(m.userData.wire)m.material=on?CARDP:panelMat;});if(window.gaiLbls)gaiLbls();};
 
 // desempenho: junta malhas estáticas que usam o mesmo material (milhares de draw calls viram dezenas)
@@ -1486,8 +1487,9 @@ async function mesaoBip2(w){                                         // 2ª bipa
     const sl=fr.sort((a,b)=>a.l-b.l)[Math.floor(Math.random()*Math.min(6,fr.length))];sl.res=true;s.res=true;const k=SIMC.b2;
     w.status='Pegando o pacote';await faceTo(w,s.x,s.z);w.pose='reach';await wait(0.25*k);
     const p=s.p;s.p=null;s.res=false;CORE.remove(p);setCarry(w,p.material);w.pose='idle';
-    w.status='2º Sorting';await scanOnTable(w,p,k,SIMC.d2);
-    const BL=w.extra?(window.DUPLO?BINS2:null):BINS;if(BL&&Math.random()<0.1){const b=pick(BL);if(b.n<10){scrSet(w.home[0],'err');sl.res=false;w.status=b.t[0]+b.t.slice(1).toLowerCase();await faceTo(w,b.x,b.z);
+    const BL=w.extra?(window.DUPLO?BINS2:null):BINS,eb=BL&&Math.random()<0.1?pick(BL):null;w.bipErr=!!(eb&&eb.n<10);
+    w.status='2º Sorting';await scanOnTable(w,p,k,SIMC.d2);w.bipErr=false;
+    if(eb){const b=eb;if(b.n<10){sl.res=false;w.status=b.t[0]+b.t.slice(1).toLowerCase();await faceTo(w,b.x,b.z);
       await mesaoPass(w,p,new T.Vector3(b.x+rnd(-0.25,0.25),FLOOR+0.32+Math.min(b.n,5)*0.06,b.z+rnd(-0.25,0.25)),0.4,0.25);b.list.push(p);b.n++;w.pose='idle';await faceTo(w,w.g.position.x,2.0);await wait(0.1);continue;}}
     await faceTo(w,sl.x,sl.z);await mesaoPass(w,p,new T.Vector3(sl.x,slotY(sl,sl.l),sl.z),0.5,0.35);
     p.rotation.y=rnd(-0.4,0.4);sl.p=p;sl.res=false;sl.t=performance.now();w.pose='idle';await wait(0.1*k+xw(k));
@@ -1496,15 +1498,15 @@ async function mesaoBip2(w){                                         // 2ª bipa
 async function bipAt(w,pt){                                          // laser do leitor até o pacote
   const s=w.gun;if(!s){await wait(0.35);return;}
   const a=CORE.worldToLocal(s.beam.parent.localToWorld(new T.Vector3(0,0.04,0.2))),b=pt.clone(),L=Math.max(0.05,a.distanceTo(b));
-  const m=new T.Mesh(new T.ConeGeometry(0.07,L,4,1,true),new T.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:0.6,side:T.DoubleSide,depthWrite:false,toneMapped:false}));
+  const m=new T.Mesh(new T.ConeGeometry(0.07,L,4,1,true),new T.MeshBasicMaterial({color:w.bipErr?0xff3030:0x22ff88,transparent:true,opacity:0.6,side:T.DoubleSide,depthWrite:false,toneMapped:false}));
   m.position.copy(a).lerp(b,0.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),a.clone().sub(b).normalize());CORE.add(m);
-  const dot=new T.Mesh(new T.PlaneGeometry(0.22,0.03),new T.MeshBasicMaterial({color:0xff3030,toneMapped:false}));dot.position.copy(b);dot.position.y+=0.175;dot.rotation.x=-PI/2;CORE.add(dot);
+  const dot=new T.Mesh(new T.PlaneGeometry(0.22,0.03),new T.MeshBasicMaterial({color:w.bipErr?0xff3030:0x22ff88,toneMapped:false}));dot.position.copy(b);dot.position.y+=0.175;dot.rotation.x=-PI/2;CORE.add(dot);
   s.led.material.color.setHex(0x22ff88).convertSRGBToLinear();await wait(0.4);
   CORE.remove(m);CORE.remove(dot);m.geometry.dispose();await wait(0.15);s.led.material.color.setHex(0x149e55).convertSRGBToLinear();}
 async function scanOnTable(w,p,k,d){                                 // pacote na mesa à frente -> bipa -> pega de volta
   const fz=w.home[1]>1.7?-1:1,x=w.g.position.x,sp=new T.Vector3(x,slotY(null,0),w.home[1]+fz*0.85);
   await faceTo(w,x,w.home[1]+fz*2);await mesaoPass(w,p,sp,0.22,0.05);p.rotation.y=0;w.pose='reach';await wait(0.12);
-  await bipAt(w,sp);scrSet(w.home[0],'ok');await wait(0.12*k+xw(k)+(d||0));
+  await bipAt(w,sp);scrSet(w.home[0],w.bipErr?'err':'ok');await wait(0.12*k+xw(k)+(d||0));
   await wait(0.1);CORE.remove(p);setCarry(w,p.material);w.pose='idle';}
 const BINS=[{x:4.9,t:'AVARIAS'},{x:6.1,t:'FORA DE ABRANGÊNCIA'},{x:7.3,t:'FALHAS'}].map(b=>Object.assign(b,{z:-1.35,n:0,list:[]}));   // centralizadas atrás do 1º e 2º sorting
 const BINS2=[{x:5.7,t:'AVARIAS'},{x:6.9,t:'FORA DE ABRANGÊNCIA'},{x:8.1,t:'FALHAS'}].map(b=>Object.assign(b,{z:4.75,n:0,list:[],far:true}));   // processamento duplo
@@ -1554,9 +1556,9 @@ async function tratLoop(w){
     w.status='Bipando o pacote';await bipAt(w,spot);w.pose='idle';await wait(0.2);
     w.status='Analisando o pacote na tela';await wait(rnd(4,7));
     w.status='Colocando o pacote na caixa';w.pose='reach';await wait(0.3);CORE.remove(p);setCarry(w,p.material);w.pose='idle';
-    const gx=t.s>0?7.4:10.6;await moveAlong(w,[[gx,-8.85]],1.8);await turnTo(w,PI);
+    const gx=t.s>0?7.4:10.6;await moveAlong(w,[[t.stand[0],-9.2],[gx,-9.2]],1.8);await turnTo(w,PI);
     CORE.add(p);p.position.copy(handsWorld(w));setCarry(w,false);w.pose='low';await flyTo(p,new T.Vector3(gx+rnd(-0.25,0.25),FLOOR+0.9,-9.95+rnd(-0.25,0.25)),0.35,0.1);CORE.remove(p);await wait(0.4);w.pose='idle';
-    await moveAlong(w,[t.stand],1.8);await face(t);
+    await moveAlong(w,[[t.stand[0],-9.2],t.stand],1.8);await face(t);
   }
 }
 /* apresentação (zoom por área) e cenários de simulação */
@@ -1574,6 +1576,7 @@ window.__simc=function(m){Object.assign(SIMC,SIMDEF);M2MAX=7;IND[0].agile=1.6;
   if(m==='ind'){SIMC.di=2.6;IND[0].agile=1.0;}                                                     // indução lenta
   if(m==='s1'){SIMC.d1=3.2;}                                                                       // 1º Sorting lento
   if(m==='s2'){SIMC.d2=3.2;}                                                                       // 2º Sorting lento
+  if(m==='sort'){SIMC.d1=3.2;SIMC.d2=3.2;}
   if(m==='sep'){SIMC.b1=0.3;SIMC.b2=0.3;SIMC.d1=0;SIMC.nSort=3;SIMC.s=2;M2MAX=36;IND[0].agile=2.6;}  // sorting rápido, separação lenta (menos pessoas)
   window.__simMode=m;window.__simSol=null;
 };
@@ -1581,9 +1584,10 @@ window.__sol=function(t){const m=window.__simMode;window.__simc(m,true);window._
   if(m==='ind'){if(t==='prod'){SIMC.di=0;IND[0].agile=2.6;}else SIMC.xi=1;}
   if(m==='s1'||m==='indr'){if(t==='prod'){SIMC.d1=0;SIMC.b1=0.6;}else SIMC.x1=1;}
   if(m==='s2'||m==='r1'){if(t==='prod'){SIMC.d2=0;SIMC.b2=0.4;}else SIMC.x2=1;}
+  if(m==='sort'){if(t==='prod'){SIMC.d1=0;SIMC.d2=0;SIMC.b1=0.6;SIMC.b2=0.4;}else{SIMC.x1=1;SIMC.x2=1;}}
   if(m==='sep'||m==='r12'){SIMC.fixRuas=1;if(t==='prod'){SIMC.s=0;}else if(t==='staff'){SIMC.nSort=11;}else if(t==='porta'){SIMC.portas=1;SIMC.s=0;}else{SIMC.sacas=1;SIMC.s=0;}}
 };
-const SIMSTATE={normal:[5,2,3],indr:[18,1,2],r1:[9,30,0],r12:[9,13,22],ind:[0,0,0],s1:[9,0,0],s2:[9,13,1],sep:[6,9,24],ok:[5,2,3]};
+const SIMSTATE={normal:[5,2,3],indr:[18,1,2],r1:[9,30,0],r12:[9,13,22],ind:[0,0,0],s1:[9,0,0],s2:[9,13,1],sep:[6,9,24],sort:[9,12,1],ok:[5,2,3]};
 function fillSlots(list,n,yf){
   const free=s=>!s.res&&!s.taken;let cur=list.filter(s=>s.p).length;
   const rm=list.filter(s=>s.p&&free(s)).sort((a,b)=>(b.l||0)-(a.l||0));
@@ -2693,8 +2697,8 @@ window.__sim={GLB,cam,scene,renderer,sun,sim,actors,routes,GAI,GAIX,view,DESC,FE
     items.forEach(([k,lab],i)=>{const b=document.createElement('button');b.textContent=lab;b.onclick=()=>{fn(k);if(title==='Simulação')[...box.children].forEach(q=>q.classList.toggle('on',q===b));};if(title==='Simulação'&&i===0)b.classList.add('on');box.appendChild(b);});
     sec.appendChild(hd);sec.appendChild(box);ctrl.appendChild(document.createElement('hr'));ctrl.appendChild(sec);};
   mk('Apresentação',[['geral','Visão geral'],['descarga','Descarga da carreta'],['inducao','Indução'],['bipagens','Processamento'],['sort1','1º Sorting'],['sort2','2º Sorting'],['separacao','Separação nas ruas'],['tratativas','Área de tratativas'],['expedicao','Expedição'],['gerente','Gerente da expedição']],k=>window.__present(k));
-  const SCN=[['normal','Ritmo normal','bipagens'],['ind','Indução lenta','inducao'],['indr','Indução rápida','inducao'],['s1','1º Sorting lento','sort1'],['r1','1º Sorting rápido','bipagens'],['s2','2º Sorting lento','sort2'],['r12','2º Sorting rápido','bipagens'],['sep','Separação lenta','bipagens']];
-  const SOL={ind:['Mais produtividade na indução','+1 pessoa na indução'],s1:['Mais produtividade no 1º Sorting','+1 pessoa no 1º Sorting'],s2:['Mais produtividade no 2º Sorting','+1 pessoa no 2º Sorting'],
+  const SCN=[['normal','Ritmo normal','bipagens'],['ind','Indução lenta','inducao'],['indr','Indução rápida','inducao'],['sort','Sorting lento (1º e 2º)','bipagens'],['sep','Separação lenta','bipagens']];
+  const SOL={sort:['Sorting mais rápido (1º e 2º)','+1 pessoa no 1º e no 2º Sorting'],ind:['Mais produtividade na indução','+1 pessoa na indução'],s1:['Mais produtividade no 1º Sorting','+1 pessoa no 1º Sorting'],s2:['Mais produtividade no 2º Sorting','+1 pessoa no 2º Sorting'],
     r1:['Mais produtividade no 2º Sorting','+1 pessoa no 2º Sorting'],indr:['Mais produtividade no 1º Sorting','+1 pessoa no 1º Sorting'],r12:['Mais produtividade (cada pessoa com suas ruas)','Mais pessoas (cada uma com suas ruas)','Sacas penduradas no mesão + gaiolas','Sacas penduradas no mesão + porta-sacas ao redor da mesa'],sep:['Mais produtividade (cada pessoa com suas ruas)','Mais pessoas (cada uma com suas ruas)','Sacas penduradas no mesão + gaiolas','Sacas penduradas no mesão + porta-sacas ao redor da mesa']};
   let solBox=null;
   mk('Simulação',SCN.map(s=>[s[0],(s[0]==='normal'?'':'⚠ ')+s[1]]),k=>{window.__simc(k);window.__present(SCN.find(s=>s[0]===k)[2]);showSol(k);});
