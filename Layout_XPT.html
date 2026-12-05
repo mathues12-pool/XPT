@@ -2359,7 +2359,7 @@ function buildCity(){
   const road=(w,l)=>surf(TX.asph,{rx:w/5,ry:l/5,rough:0.92,bump:0.25,env:0.4}),paver=(w,l)=>surf(TX.paver,{rx:w/2.4,ry:l/2.4,rough:0.85,bump:0.35,env:0.5});
   const gm=new T.Mesh(new T.PlaneGeometry(1200,1200),(()=>{const m=new T.MeshStandardMaterial({color:JE?0xffffff:0xdde3ea,roughness:1,metalness:0});
     if(JE){const t=new T.CanvasTexture(fbm(256,{base:hexCss(0xc2b08f),amp:0.18,oct:[3,6,12,24]}));t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(150,150);t.encoding=T.sRGBEncoding;t.anisotropy=8;m.map=t;}return m;})());gm.rotation.x=-PI/2;gm.position.y=-0.01;gm.receiveShadow=true;city.add(gm);
-  box(83,0.06,54,paver(83,54),2.5,0.03,0,null,{noCast:true});
+  box(83,0.06,34,paver(83,34),2.5,0.03,0,null,{noCast:true});
   // avenida (norte-sul), mão dupla, com calçadas
   box(10,0.06,440,road(10,440),-46,0.035,0,null,{noCast:true});
   [-46.14,-45.86].forEach(x=>box(0.12,0.07,440,YEL,x,0.04,0,null,{noCast:true}));
@@ -2382,13 +2382,12 @@ function buildCity(){
   // árvores
   for(let z=-150;z<=150;z+=18){if(Math.abs(Math.abs(z)-31)<8)continue;tree(-53.4,z+9,rnd(.75,.95));}
   for(let x=-25;x<=95;x+=14){if(!JE)tree(x,-38.2,rnd(.75,.95));if(!JE)tree(x,38.2,rnd(.75,.95));}
-  for(let x=-34;x<=40;x+=6.5){tree(x+rnd(-1,1),15.8+rnd(0,1.5),rnd(.8,1.1));tree(x+rnd(-1,1),-15.8-rnd(0,1.5),rnd(.8,1.1));}
   if(!JE)for(let z=-140;z<=140;z+=11)if(Math.abs(Math.abs(z)-31)>8)tree(-82+rnd(-2,2),z,rnd(.8,1.2));
   // cerca do lote (postes + grade)
-  const posts=[];for(let x=-38;x<=43;x+=2.5){posts.push([x,-26.6]);posts.push([x,26.6]);}for(let z=-26;z<=26;z+=2.5)posts.push([43.5,z]);
+  const posts=[];for(let x=-38;x<=43;x+=2.5){posts.push([x,-16.6]);posts.push([x,16.6]);}for(let z=-16;z<=16;z+=2.5)posts.push([43.5,z]);
   const pim=new T.InstancedMesh(G(0.08,1.8,0.08),poleM,posts.length);posts.forEach((p,i)=>setM(pim,i,p[0],0.9,p[1]));pim.castShadow=true;city.add(pim);
   const mesh=M(0x6b7280,{transparent:true,opacity:0.22,depthWrite:false});
-  [[2.75,-26.6,81.5,0.05],[2.75,26.6,81.5,0.05],[43.5,0,0.05,53.2]].forEach(([x,z,w,d])=>{box(w,0.05,d,poleM,x,1.75,z,null,{noCast:true});box(w,1.6,d,mesh,x,0.9,z,null,{noCast:true});});
+  [[2.75,-16.6,81.5,0.05],[2.75,16.6,81.5,0.05],[43.5,0,0.05,33.2]].forEach(([x,z,w,d])=>{box(w,0.05,d,poleM,x,1.75,z,null,{noCast:true});box(w,1.6,d,mesh,x,0.9,z,null,{noCast:true});});
   // casas
   const WALLC=[0xf1e3cf,0xe9d7c1,0xdfe7ef,0xf5efe5,0xe6d3d3,0xd9e4d4,0xf0dcc0,0xe2e8f0,0xf3e9d2],ROOFC=[0xb45a3c,0x9c4a34,0xc0694a,0x8d5a45,0x7b8088,0xa8523a],FRAMEC=0xf4f5f7;
   const winGlass=new T.MeshStandardMaterial({color:0x6f93b5,roughness:0.05,metalness:0.6,envMapIntensity:1.8}),wood=M(0x6b4a30,{roughness:0.7}),metalD=M(0x2c3038,{roughness:0.5,metalness:0.6}),paintW=M(0xefece4,{roughness:0.9}),leaf=M(0x4f8a45,{roughness:0.95});
@@ -2563,7 +2562,7 @@ function buildCity(){
     // mapa → mundo: gira 13° (R. Dirceu fica paralela ao eixo X), escala 0,5 m/px, cruzamento Paulo Perassolo × Dirceu em (-46, 31)
     const SA=-13*PI/180,SC=0.5,IX=845,IY=495,ca=Math.cos(SA),sa=Math.sin(SA);
     const sp=(px,py)=>{const dx=px-IX,dy=py-IY;return [-46+SC*(dx*ca-dy*sa),31+SC*(dx*sa+dy*ca)];};
-    const LOT=[-41,-28.5,46.5,28.5],AV=[-56,-1e4,-38,1e4],ST=[-56,23.5,1e4,38.5];     // lote, avenida e rua que não podem ser invadidos
+    const LOT=[-41,-18.5,46.5,18.5],AV=[-56,-1e4,-38,1e4],ST=[-56,23.5,1e4,38.5];     // lote, avenida e rua que não podem ser invadidos
     const hit=(a,b)=>!(a[2]<=b[0]||a[0]>=b[2]||a[3]<=b[1]||a[1]>=b[3]);
     function fit(r){for(let it=0;it<5;it++){let mv=false;
       for(const b of [LOT,AV,ST]){if(!hit(r,b))continue;mv=true;const pl=b[2]-r[0],pr=r[2]-b[0],pu=b[3]-r[1],pd=r[3]-b[1],m=Math.min(pl,pr,pu,pd);
@@ -2620,23 +2619,24 @@ function buildCity(){
   (function muro(){const MX=-59.3,Z0=-6.4,Z1=8.4,H=2.5,g=new T.Group();scene.add(g);
     const pl=surf(TX.plaster,{color:0xe6e1d8,rx:8,ry:1,rough:0.92,bump:0.25,env:0.5}),cop=0xc4beb2,pil=0xd8d2c7;
     const seg=(a,b)=>{const L=b-a,c=(a+b)/2;box(0.22,H,L,pl,MX,H/2,c,g);box(0.34,0.1,L+0.1,cop,MX,H+0.05,c,g,{noCast:true});};
-    seg(-26.8,Z0);seg(Z1,26.8);
-    [-26.8,26.8].forEach(z=>{box(1.4,H,0.22,pl,MX+0.7,H/2,z,g);box(1.4,0.1,0.34,cop,MX+0.7,H+0.05,z,g,{noCast:true});});
-    for(let z=-26.8;z<=26.9;z+=4.1)if(z<Z0-0.5||z>Z1+0.5)box(0.4,H+0.2,0.4,pil,MX,(H+0.2)/2,z,g);
+    seg(-16.8,Z0);seg(Z1,16.8);
+    [-16.8,16.8].forEach(z=>{box(1.4,H,0.22,pl,MX+0.7,H/2,z,g);box(1.4,0.1,0.34,cop,MX+0.7,H+0.05,z,g,{noCast:true});});
+    for(let z=-16.8;z<=16.9;z+=4.2)if(z<Z0-0.5||z>Z1+0.5)box(0.4,H+0.2,0.4,pil,MX,(H+0.2)/2,z,g);
     [Z0-0.2,Z1+0.2].forEach(z=>{box(0.5,H+0.45,0.5,pil,MX,(H+0.45)/2,z,g);box(0.62,0.12,0.62,cop,MX,H+0.51,z,g,{noCast:true});});
     const blk=M(0x121417,{roughness:0.45,metalness:0.65}),L=Z1-Z0+0.3,GH=2.3,gx=MX+0.32;
-    box(0.06,0.04,L*2+1.5,0x5b616b,gx,0.02,Z0-L+0.85+L/2,g,{noCast:true});                              // trilho no chão
-    const gate=new T.Group();gate.position.set(gx,0,(Z0+Z1)/2);g.add(gate);
-    box(0.08,0.1,L,blk,0,0.18,0,gate);box(0.08,0.1,L,blk,0,GH,0,gate);box(0.06,0.06,L,blk,0,GH*0.55,0,gate);
-    [-L/2,L/2].forEach(z=>box(0.1,GH,0.1,blk,0,GH/2+0.1,z,gate));
-    for(let z=-L/2+0.18;z<L/2;z+=0.18)box(0.035,GH-0.12,0.035,blk,0,GH/2+0.12,z,gate,{noCast:true});
-    [-L/2+0.7,L/2-0.7].forEach(z=>{const w=new T.Mesh(new T.CylinderGeometry(0.1,0.1,0.05,14),blk);w.rotation.z=PI/2;w.position.set(0,0.11,z);gate.add(w);});
-    box(0.3,0.3,0.4,0x2a2d33,gx+0.25,0.15,Z0-0.8,g);                                                     // motor do portão
+    box(0.06,0.04,L*2-0.3,0x5b616b,gx,0.02,(Z0+Z1)/2,g,{noCast:true});                              // trilho no chão
+    const HL=L/2,leaf=sg=>{const gate=new T.Group();gate.position.set(gx,0,(Z0+Z1)/2+sg*HL/2);g.add(gate);
+      box(0.08,0.1,HL,blk,0,0.18,0,gate);box(0.08,0.1,HL,blk,0,GH,0,gate);box(0.06,0.06,HL,blk,0,GH*0.55,0,gate);
+      [-HL/2,HL/2].forEach(z=>box(0.1,GH,0.1,blk,0,GH/2+0.1,z,gate));
+      for(let z=-HL/2+0.18;z<HL/2;z+=0.18)box(0.035,GH-0.12,0.035,blk,0,GH/2+0.12,z,gate,{noCast:true});
+      [-HL/2+0.6,HL/2-0.6].forEach(z=>{const w=new T.Mesh(new T.CylinderGeometry(0.1,0.1,0.05,14),blk);w.rotation.z=PI/2;w.position.set(0,0.11,z);gate.add(w);});
+      return gate;},GL=[leaf(-1),leaf(1)];
+    [Z0-0.8,Z1+0.8].forEach(z=>box(0.3,0.3,0.4,0x2a2d33,gx+0.25,0.15,z,g));                                                     // motor do portão
     const lt=new T.Mesh(new T.SphereGeometry(0.09,10,8),new T.MeshBasicMaterial({color:0x3a2a10,toneMapped:false}));lt.position.set(MX,H+0.72,Z0-0.2);g.add(lt);
     const Gt={s:0,z0:(Z0+Z1)/2,open:L-0.3},v=new T.Vector3(),C=new T.Vector3(MX,0,(Z0+Z1)/2);window.GATE=Gt;
     const near=(o,r)=>{if(!o||!o.g)return false;o.g.getWorldPosition(v);return Math.hypot(v.x-C.x,v.z-C.z)<r;};
     window.__gateTick=dt=>{let want=near(procTruck,36);if(!want)for(const c of cars)if(near(c,28)){want=true;break;}
-      Gt.want=want;const t=want?1:0;if(Gt.s!==t){Gt.s=t>Gt.s?Math.min(1,Gt.s+dt*0.6):Math.max(0,Gt.s-dt*0.3);gate.position.z=Gt.z0-Gt.open*Gt.s;}
+      Gt.want=want;const t=want?1:0;if(Gt.s!==t){Gt.s=t>Gt.s?Math.min(1,Gt.s+dt*0.6):Math.max(0,Gt.s-dt*0.3);GL.forEach((q,i)=>q.position.z=Gt.z0+(i?1:-1)*(HL/2+HL*Gt.s*0.97));}
       const on=Gt.s>0&&Gt.s<1&&(performance.now()%700<350);lt.material.color.setHex(on?0xffa020:0x3a2a10);};
   })();
 }
@@ -2734,7 +2734,7 @@ const groundH=(x,z)=>(x>-WX&&x<WE&&Math.abs(z)<WZ)?FLOOR:0;
 // obstáculos fixos (além das paredes): mesas, esteira, móveis, portais e a cerca do lote
 const FPSTATIC=[[-32.5,-9.9,-31.5,-8.7],[-28.5,-9.9,-27.5,-8.7],[-32.5,-7.2,-31.5,-6.0],[-28.5,-7.2,-27.5,-6.0],[-26.6,-8.1,-25.2,-7.1],
   [-25.2,5.6,-24.0,8.0],[-29.5,7.6,-27.3,8.8],[-32,10.2,-26,10.9],[-25.2,9.9,-24.2,10.7],[-37.3,-0.2,-36.7,0.4],[-37.3,4.8,-36.7,5.4],[-37.3,-5.4,-36.7,-4.8],
-  [-58,-27,23.5,-26.2],[-58,26.2,23.5,27],[23.2,-27,24,27],[-59.6,-27,-59,-6.4],[-59.6,8.4,-59,27]];
+  [-58,-17,23.5,-16.2],[-58,16.2,23.5,17],[23.2,-17,24,17],[-59.6,-17,-59,-6.4],[-59.6,8.4,-59,17]];
 const FPMODE={proc:[[-7.7,0.75,3.3,2.65]],exp:[[-3.7,-10.2,-2.3,-2.0],[-3.7,2.0,-2.3,10.2],[-1.4,9.2,6.3,10.8]]};
 function fpResolve(p,r){
   const list=COLL.concat(FPSTATIC,FPMODE[mode]||[]);
