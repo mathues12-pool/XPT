@@ -2916,6 +2916,8 @@ function frameLoop(now){
 }
 
 /* ============================== início ============================== */
+function bakeKids(root){const t=new T.Group();root.children.filter(o=>o.isMesh&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!Array.isArray(o.material)&&o.visible&&!o.children.length&&!Object.keys(o.userData).length&&!o.material.transparent).forEach(o=>t.add(o));root.add(t);bakeStatic(t);t.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false;});}
+setTimeout(()=>{bakeKids(scene);renderer.shadowMap.needsUpdate=true;},9000);
 buildCity();
 // estado inicial do processamento
 DESC.filter(s=>s.kind==='gaylord').slice(0,5).forEach(s=>{s.g=makeGaylord(rint(14,18));P.add(s.g);s.g.position.set(s.x,FLOOR,s.z);});
